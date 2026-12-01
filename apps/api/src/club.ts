@@ -2,10 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
 import { hash } from 'bcryptjs';
 import { Database, lock, Tx } from './db';
-import { Actor, allows, conflict, forbidden, missing, requireRoles, staff } from './http';
+import { Actor, allows, forbidden, missing, requireRoles, staff } from './http';
 import { demo } from './config';
-import { recordSale } from './finance';
-import { effectiveStatus, expiry, heldStatuses, dayPassExpiry } from './domain';
+import { activatePaidContract } from './activation';
+import { effectiveStatus, heldStatuses } from './domain';
 
 const planInput = z.object({
   branchId:z.uuid(), name:z.string().trim().min(2).max(100), kind:z.enum(['PT','TERM','DAY']),
@@ -48,7 +48,7 @@ export class ClubService {
       team ? this.db.memberProfile.findMany({where:{branchId},select:people.select,orderBy:{user:{name:'asc'}}}) : [],
       team || owner ? this.db.plan.findMany({where:{branchId},orderBy:{name:'asc'}}) : [],
       team || owner ? this.db.membershipContract.findMany({where:team ? {branchId} : {memberId:owner,OR:[{branchId},{chain:true}]},
-        include:{changes:{where:{kind:'FREEZE',state:'APPROVED',startsAt:{lte:now},endsAt:{gt:now}},select:{id:true}},member:people,_count:{select:{pt:{where:{status:{in:[...heldStatuses]}}}}}},orderBy:{createdAt:'desc'}}) : [],
+        include:{payment:{select:{provider:true}},changes:{where:{kind:'FREEZE',state:'APPROVED',startsAt:{lte:now},endsAt:{gt:now}},select:{id:true}},member:people,_count:{select:{pt:{where:{status:{in:[...heldStatuses]}}}}}},orderBy:{createdAt:'desc'}}) : [],
       this.db.user.findMany({where:{enabled:true,roles:{some:{branchId,role:'TRAINER'}}},orderBy:[{name:'asc'},{id:'asc'}],select:{id:true,name:true,availability:{where:{branchId},select:{weekday:true,fromMinute:true,toMinute:true}}}}),
       this.db.ptBooking.findMany({where:{branchId,...(team ? {} : coach ? {trainerId:actor.id} : {memberId:owner ?? ''})},
         select:{id:true,startsAt:true,endsAt:true,status:true,trainer:name,member:people},orderBy:{startsAt:'desc'}}),
@@ -112,13 +112,8 @@ export class ClubService {
       if (!c || !allows(actor,c.branchId,staff)) return missing();
       const existing=await tx.payment.findUnique({where:{contractId:id}});
       if (existing) return existing;
-      if (c.status!=='PENDING_PAYMENT') return conflict('CONTRACT_STATE','Hợp đồng chưa thể thu tiền.');
-      const now=new Date();
-      const payment=await tx.payment.create({data:{contractId:id,actorId:actor.id,amount:c.price,currency:c.currency,createdAt:now}});
-      if(actor.roles.some(r=>r.branchId===c.branchId && r.role==='SALES'))await recordSale(tx,c.branchId,payment);
-      await tx.membershipContract.update({where:{id},data:{status:'ACTIVE',startsAt:now,endsAt:c.kind==='DAY'?dayPassExpiry(now):expiry(now,c.months)}});
-      await audit(tx,actor,c.branchId,'PAYMENT_DEMO',c.id);
-      return payment;
+      await tx.paymentRequest.updateMany({where:{contractId:id,state:'PENDING'},data:{state:'FAILED'}});
+      return activatePaidContract(tx,c,actor.id,'DEMO');
     });
   }
 }

@@ -1,4 +1,5 @@
 import { ContractDocuments } from './contract-documents';
+import { CreateRequest } from './offline-payment';
 import { useState, type FormEvent } from 'react';
 import { api, currency, date, type Actor, type Workspace } from './api';
 import { Button,Empty,Panel,State } from './ui';
@@ -46,7 +47,8 @@ export function Contracts({data,actor,branchId,refresh,team}:Props & {team:boole
   {kind==="DAY" && <p className="muted">Vé có hiệu lực 24 giờ sau khi thu tiền, chỉ dùng để tự tập tại chi nhánh bán vé.</p>}<div className="checks">{kind!=="DAY" && <><label><input name="door" type="checkbox" defaultChecked/> Vào cửa</label><label><input name="group" type="checkbox" defaultChecked/> Lớp nhóm</label><label><input name="chain" type="checkbox"/> Toàn chuỗi</label><label><input name="freeze" type="checkbox" defaultChecked/> Bảo lưu</label><label><input name="transfer" type="checkbox" defaultChecked/> Chuyển nhượng</label></>}<label><input name="publicListing" type="checkbox"/> Hiện trên bảng giá công khai</label></div><Button disabled={pending}>Lưu gói tập</Button></form></details></div>}
   <Panel title="Danh sách hợp đồng">{data.contracts.map(c=><article className="row" key={c.id}><div><b>{c.planName}</b><p>{c.member.user.name} · {currency(c.price)}</p>
   {c.kind==='PT' && <p>Còn {c.remaining}/{c.total} buổi · Đang giữ {c.held} · Có thể đặt {c.available}</p>}{c.endsAt && <p>Hết hạn {date(c.endsAt)}</p>}</div><div className="actions"><State value={c.status}/>
-  {team && c.status==='PENDING_PAYMENT' && actor.demo && <Button disabled={pending} onClick={()=>void act('contracts/'+c.id+'/payments',{},'Đã thu tiền mô phỏng và kích hoạt hợp đồng.')}>Thu tiền mô phỏng</Button>}<ContractDocuments {...{c,actor,branchId,refresh}}/></div></article>)}{!data.contracts.length && <Empty>Chưa có hợp đồng.</Empty>}</Panel></>;
+  {team && c.status==='PENDING_PAYMENT' && actor.demo && <><Button disabled={pending} onClick={()=>void act('contracts/'+c.id+'/payments',{},'Đã thu tiền mô phỏng và kích hoạt hợp đồng.')}>Thu tiền mô phỏng</Button>
+    <CreateRequest contractId={c.id}/></>}<ContractDocuments {...{c,actor,branchId,refresh}}/></div></article>)}{!data.contracts.length && <Empty>Chưa có hợp đồng.</Empty>}</Panel></>;
 }
 
 export function Training({data,actor,branchId,refresh,coach}:Props & {coach:boolean}){

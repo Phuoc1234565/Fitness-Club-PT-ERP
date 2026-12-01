@@ -46,3 +46,18 @@ Mốc C tiếp theo gồm hàng chờ FIFO, lịch tuần, xử lý ngoại lệ
 
 
 Đã chạy lint, typecheck, build, 3 unit test và 15 kết quả integration PostgreSQL (tính các bài con). Cả 8 kịch bản Playwright trên Edge đã qua, gồm ca đăng ký khách mới ở quầy, kích hoạt vé và mở QR chạy riêng. Đã mở lại trang local ở 1366 px và 390 px.
+
+## GĐ5 · Thanh toán offline và chuẩn bị staging
+
+Điểm đầu là main tại `72144bb`, workspace sạch. Đã đọc Super Prompt, README, progress, domain-rules, data-model và demo-script. Không có AGENTS.md. Ghi chú “mốc sau” trong data-model đã được cập nhật theo chức năng GĐ3–4 thực tế.
+
+- Lễ tân có thể thu tại quầy hoặc tạo yêu cầu giả lập từ hợp đồng chờ thu. Adapter nội bộ xác thực HMAC, mã yêu cầu, mã giao dịch, hợp đồng, số tiền và VND. Yêu cầu có hạn 15 phút. Trang quay về lấy trạng thái qua API có phân quyền.
+- Một transaction giữ khóa theo hợp đồng và tài chính chi nhánh, ghi sự kiện, khoản thu, hạn gói, audit và hoa hồng Sales nếu đủ điều kiện. Có kiểm thử thông báo đến muộn, gửi đồng thời, sửa URL, sai chữ ký/số tiền/tiền tệ/hợp đồng/mã giao dịch, hết hạn theo đồng hồ và tranh thu với quầy.
+- Migration `202612020007_offline_payment_requests` chỉ bổ sung bảng, enum và ràng buộc mới. Bài thử nâng cấp dựng lại schema GĐ4 có lịch sử thu, hoàn và hoa hồng giả, áp SQL GĐ5 rồi so toàn bộ dòng trước/sau trên tám bảng.
+- Staging/production kiểm tra cấu hình trước khi mở API. CI dùng PostgreSQL 16 riêng. Bộ test tạo database ngẫu nhiên cho từng suite và chỉ lấy cấu hình Redis từ TEST_REDIS_URL. Cách build, kiểm tra và quay lui nằm trong [hướng dẫn triển khai](deployment.md).
+
+Trên Windows, lint, typecheck, build và npm test đã qua. Lượt npm test cuối ghi nhận 3 unit và 23 kết quả integration, tính cả bài con và bài nâng cấp dữ liệu. Cả 10 kịch bản Playwright đã qua trên Edge, gồm bốn trạng thái thanh toán, tải lại URL quay về, quét QR bằng video, xác nhận PT 10 → 9, hàng chờ, bảo lưu/chuyển nhượng và xuất báo cáo. Kiểm thử nền xác nhận PostgreSQL tự gửi nhắc lịch khi không có Redis.
+
+Lượt đầu gặp lỗi quyền tạo tiến trình con của sandbox Windows. Khi chạy lại với quyền mở Prisma/Vite/Edge, test hàng chờ GĐ3 bộc lộ phép so thứ tự UUID ngẫu nhiên sau khi queuedAt đã về null. Đã đổi thành kiểm tra trạng thái theo danh tính từng hội viên. Một lượt quét camera video quá thời gian, ca này đã qua khi chạy lại với cùng phép kiểm. Test giao diện thanh toán dùng combobox theo tên truy cập của trình duyệt.
+
+Chưa chạy BullMQ trên Redis test riêng, CI trên GitHub hoặc reverse proxy HTTPS của staging. Chưa có nhà cung cấp sandbox. Không thực hiện giao dịch thật. Vite build còn cảnh báo kích thước chunk và chú thích thư viện.

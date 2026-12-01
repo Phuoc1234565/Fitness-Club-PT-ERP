@@ -4,11 +4,13 @@ import { demo } from '../src/config';
 import { Database, lock } from '../src/db';
 import { localTime } from '../src/domain';
 
+const seedRequirement='Seed yêu cầu dev/test, DEMO_MODE=true và DEMO_PASSWORD ít nhất 10 ký tự.';
+
 async function seed() {
   const catalogOnly=process.argv.includes('--catalog-only');
   const addGymCoach=process.argv.includes('--demo-gym-coach');
   const password = process.env.DEMO_PASSWORD;
-  if (!demo() || !password || password.length<10) throw new Error('Seed yêu cầu dev/test, DEMO_MODE=true và DEMO_PASSWORD ít nhất 10 ký tự.');
+  if (!demo() || !password || password.length<10) throw new Error(seedRequirement);
   const db=new Database();
   const passwordHash=await hash(password,10);
   try {
@@ -59,4 +61,7 @@ async function seed() {
     },{timeout:30000});
   } finally { await db.$disconnect(); }
 }
-seed().then(()=>console.log(process.argv.includes('--demo-gym-coach')?'Đã bổ sung PT Gym demo, không đổi mật khẩu tài khoản cũ.':process.argv.includes('--catalog-only')?'Đã bổ sung danh mục và lớp mẫu, không đổi tài khoản.':'Đã chuẩn bị hai cơ sở và tài khoản demo.')).catch(e=>{console.error(e.message);process.exitCode=1;});
+seed().then(()=>console.log(process.argv.includes('--demo-gym-coach')?'Đã bổ sung PT Gym demo, không đổi mật khẩu tài khoản cũ.':process.argv.includes('--catalog-only')?'Đã bổ sung danh mục và lớp mẫu, không đổi tài khoản.':'Đã chuẩn bị hai cơ sở và tài khoản demo.')).catch(e=>{
+  console.error(e instanceof Error && e.message===seedRequirement ? seedRequirement : 'Không thể seed. Kiểm tra kết nối, migration và dữ liệu demo.');
+  process.exitCode=1;
+});

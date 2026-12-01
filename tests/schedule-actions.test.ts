@@ -52,7 +52,11 @@ test('Hàng chờ FIFO, nhận suất, đổi và hủy lịch', async t=>{
     assert.equal((await change(huy,'claim')).status,409);
     assert.equal((await change(mai,'book')).status,409);
     assert.equal((await change(extra,'claim')).status,201);
-    assert.deepEqual(await status(),['EXPIRED','BOOKED','CANCELLED']);
+    const byMember=await db.query(`SELECT u.email,b.status FROM "ClassBooking" b
+      JOIN "MemberProfile" m ON m.id=b."memberId" JOIN "User" u ON u.id=m."userId" WHERE b."classId"=$1`,[classId]);
+    assert.deepEqual(Object.fromEntries(byMember.rows.map(r=>[r.email,r.status])),{
+      'member@club.example':'CANCELLED','member2@club.example':'EXPIRED','queue3@club.example':'BOOKED'
+    });
     assert.equal((await change(extra,'cancel')).status,201);
   });
 

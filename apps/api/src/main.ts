@@ -7,7 +7,8 @@ import { randomUUID } from 'node:crypto';
 import { AuthController, AuthService, Limits, SessionGuard } from './auth';
 import { Database } from './db';
 import { ApiRequest, Errors } from './http';
-import { origin } from './config';
+import { origin, validateEnvironment } from './config';
+import { PaymentRequests } from './payment-requests';
 import { ClubController } from './club.controller';
 import { ClubService } from './club';
 import { Visits } from './visits';
@@ -24,12 +25,13 @@ import { ExportsController } from './exports';
 import { NotificationController, Reminders } from './notifications';
 
 @Module({
-  controllers: [AuthController, ClubController, CalendarController, ChangesController, ScheduleActionsController, PublicCatalogController, ProgressController, ReportsController, FinanceController, ExportsController, NotificationController],
+  controllers: [PaymentRequests, AuthController, ClubController, CalendarController, ScheduleActionsController, ChangesController, PublicCatalogController, ProgressController, ReportsController, FinanceController, ExportsController, NotificationController],
   providers: [AuthService, Limits, SessionGuard, Database, ClubService, Visits, Schedule, ChangesService, ClassQueueExpiry, Reminders],
 })
 class ClubModule {}
 
 async function main() {
+  validateEnvironment();
   const app = await NestFactory.create(ClubModule);
   app.setGlobalPrefix('api/v1');
   app.enableCors({ origin: origin(), credentials: true });

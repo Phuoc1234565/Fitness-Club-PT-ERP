@@ -50,6 +50,12 @@ Nếu bản demo chưa có gói Sinh viên hoặc lớp Yoga tương lai, chạy
 - Chưa tích hợp thanh toán thật. Chỉ dùng dữ liệu giả khi demo; chưa dùng hồ sơ InBody thật.
 
 
+## GĐ5 · Thanh toán giả lập và staging
+
+Từ checkout GĐ4, chạy `npm.cmd run db:generate`, `npm.cmd run db:migrate` rồi `npm.cmd run dev`. Không cần seed lại. Trong **Hợp đồng**, lễ tân có thể thu mô phỏng tại quầy hoặc tạo yêu cầu giả lập offline. Yêu cầu có hiệu lực 15 phút. API xác minh thông báo đã ký rồi mới ghi thu, kích hoạt và tính hoa hồng. Trang kết quả có thể mở lại bằng cùng tài khoản.
+
+Seed và các thao tác mô phỏng chỉ mở khi bật demo trong dev/test. Chưa cấu hình nhà cung cấp thanh toán. Quy trình build, migrate, kiểm tra WebSocket và quay lui nằm trong [hướng dẫn staging](docs/deployment.md). CI dùng PostgreSQL riêng và chạy cả Playwright.
+
 ## Tài khoản giả
 
 Tất cả dùng mật khẩu demo tự đặt trong `.env`. Seed lại cập nhật mật khẩu các tài khoản demo. Tài khoản nhân viên và hai hội viên trực thuộc Thủ Dầu Một. Quản trị viên có thể chuyển sang Quận 1 để kiểm tra phạm vi và trạng thái rỗng.
@@ -82,6 +88,14 @@ npm.cmd run typecheck
 npm.cmd test
 npm.cmd run test:e2e
 npm.cmd run build
+```
+
+Để chạy riêng nghiệm thu GĐ5 trên database tạm mới mỗi lần:
+
+```powershell
+npm.cmd run test:integration -- payment-requests.test.ts
+npm.cmd run test:integration -- staging.test.ts
+npm.cmd run test:e2e -- offline-payment.spec.ts
 ```
 
 ## Demo mốc B

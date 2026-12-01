@@ -117,5 +117,15 @@ test('GĐ4: đối soát, hoàn tiền, xuất file và nhắc lịch có phân 
       const refund=await call('finance/refunds/'+next.data.id,manager,{reason:'Gói đã sử dụng phải bị chặn'});
       assert.equal(refund.data.code,'REFUND_USED');
     }finally{counter.disconnect()}
+    // Bring the fixture into the real worker's window after the deterministic clock checks.
+    await db.query(`UPDATE "ClassSession" SET "startsAt"=now()+interval '30 minutes',
+      "endsAt"=now()+interval '90 minutes' WHERE id=$1`,[group.id]);
+    const deadline=Date.now()+55_000;
+    let unread=0;
+    while (!unread && Date.now()<deadline) {
+      await new Promise(resolve=>setTimeout(resolve,1000));
+      unread=(await call('notifications',member)).data.unread;
+    }
+    assert.equal(unread,1,'Bộ xử lý nền phải tự tạo thông báo cho giờ mới');
   });
 });

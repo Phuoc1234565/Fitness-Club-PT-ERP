@@ -4,7 +4,7 @@ import { Button } from './ui';
 
 export function ContractDocuments({c,actor,branchId,refresh}:{c:Contract;actor:Actor;branchId:string;refresh:()=>unknown}){
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[open,setOpen]=useState(false),[success,setSuccess]=useState('');
-  const canRefund=actor.demo && c.status==='ACTIVE' && actor.roles.some(r=>r.role==='SUPER_ADMIN'||(r.role==='BRANCH_MANAGER' && r.branchId===branchId));
+  const canRefund=actor.demo && c.payment?.provider==='DEMO' && c.status==='ACTIVE' && actor.roles.some(r=>r.role==='SUPER_ADMIN'||(r.role==='BRANCH_MANAGER' && r.branchId===branchId));
   async function run(action:()=>Promise<unknown>){
     setBusy(true);setError('');setSuccess('');
     try{await action()}catch(e){setError((e as Error).message)}finally{setBusy(false)}

@@ -29,9 +29,9 @@ erDiagram
 
 PT là User có RoleAssignment TRAINER. Gói một cơ sở dùng branchId, gói toàn chuỗi dùng chain. Khi bán, hợp đồng chụp tên gói, loại, số buổi, số tháng, giá, tiền tệ và quyền vào cửa/lớp nhóm.
 
-## Mốc sau
+## Vận hành và báo cáo
 
-Mốc C bổ sung hàng chờ, yêu cầu thay đổi hợp đồng và lịch sử xử lý ngoại lệ. Mốc D bổ sung phân công PT–hội viên, số đo, giáo án, chứng từ và kỳ đối soát.
+GĐ3 đã bổ sung hàng chờ, yêu cầu thay đổi hợp đồng và lịch sử xử lý ngoại lệ. GĐ4 đã bổ sung phân công PT–hội viên, số đo, giáo án, xuất chứng từ và kỳ đối soát.
 
 
 ## Bổ sung GĐ4
@@ -57,3 +57,7 @@ Phân công lưu lịch sử thu hồi bằng cờ enabled. Số đo dùng ngày
 - SaleCommission lưu bút toán gốc và bút toán âm khi hoàn; unique theo (paymentId, adjustment). CommissionEntry tiếp tục giữ một dòng tiền công mỗi buổi PT hoàn tất.
 - SettlementPeriod khóa theo (branchId, month), giữ snapshot từng người theo loại Sales/PT và trạng thái DRAFT → APPROVED → PAID. AuditLog ghi từng lần đổi trạng thái.
 - Notification khóa theo (userId, eventKey), dùng lại khi bộ nhắc chạy lại. Khi đổi giờ hợp lệ, lịch mới được nhắc theo khóa mang giờ bắt đầu mới.
+
+## Yêu cầu thanh toán GĐ5
+
+Mỗi hợp đồng có thể có nhiều PaymentRequest theo thời gian và tối đa một yêu cầu PENDING. Mỗi yêu cầu có transactionId riêng, người lập, số tiền, tiền tệ và hạn. PaymentEvent lưu mã sự kiện duy nhất, kết quả thông báo và khóa ngoại đến yêu cầu. Payment giữ khóa duy nhất theo hợp đồng. Giá trị provider là DEMO cho thu tại quầy hoặc OFFLINE cho adapter nội bộ.

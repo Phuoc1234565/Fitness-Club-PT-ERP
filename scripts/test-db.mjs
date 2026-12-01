@@ -34,6 +34,8 @@ const apiPort=await freePort(),webPort=await freePort();
 const env={...process.env,NODE_ENV:'test',DEMO_MODE:'true',DEMO_PASSWORD:randomBytes(18).toString('hex'),
   DATABASE_URL:url.href,PORT:String(apiPort),WEB_ORIGIN:'http://127.0.0.1:'+webPort};
 delete env.TEST_ADMIN_URL;
+env.REDIS_URL=process.env.TEST_REDIS_URL || '';
+env.OFFLINE_SIGNING_KEY=randomBytes(32).toString('hex');
 const admin=new pg.Client({connectionString:adminUrl.href});
 const servers=[];
 function start(args,cwd='.') {
@@ -47,7 +49,8 @@ async function run(args) {
 }
 async function serve(args,target,cwd) {
   const server=start(args,cwd);servers.push(server);
-  for(let i=0;i<100;i++){
+  const deadline=Date.now()+60_000;
+  while(Date.now()<deadline){
     if(server.child.exitCode!==null)break;
     try{const r=await fetch(target);if(r.ok || r.status===401)return;}catch{/* server đang khởi động */}
     await delay(150);

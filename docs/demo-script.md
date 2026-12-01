@@ -27,6 +27,13 @@ Cổng hội viên có bố cục riêng: mở QR từ Trang chủ, xem gói và
 
 ![Gói tập trên màn hình hội viên](images/goi-hoi-vien.png)
 
+## Demo thanh toán GĐ5
+
+1. Trong local demo, đăng nhập Sales, lập hợp đồng mới. Chọn **Tạo yêu cầu thanh toán giả lập**. Đối chiếu số tiền và hạn 15 phút. Chọn **Xem trạng thái yêu cầu** rồi tải lại. Trang vẫn hiển thị **Chờ thanh toán**.
+2. Chọn **Về hợp đồng**, mở lại yêu cầu rồi thử **Mô phỏng thất bại**. Trang kết quả hiện **Thất bại**. Tạo yêu cầu mới trên cùng hợp đồng rồi thử **Mô phỏng hết hạn**.
+3. Tạo yêu cầu lần nữa, chọn **Mô phỏng thành công**. Tải lại trang kết quả để thấy **Đã thanh toán**. Về hợp đồng, kiểm tra **Đang hoạt động** và thời hạn gói. Với vé ngày, thời hạn tính từ lúc ghi thu thành công.
+4. Để demo hoàn tiền GĐ4, dùng một hợp đồng khác và chọn **Thu tiền mô phỏng** ngay tại quầy. Dùng quản lý ghi lý do hoàn theo điều kiện GĐ4. Adapter offline không liên hệ ngân hàng.
+
 ## Demo GĐ4
 
 1. Mở `/` trong tab ẩn danh (không cần tài khoản). Xem **Vé gym 1 ngày**, **Sinh viên** và **Thẻ tập · 1 tháng** trước nhóm PT/Yoga. Chọn một gói → **Đăng ký tại quầy**. Đây là chỉ dẫn đăng ký, không phải thanh toán online.

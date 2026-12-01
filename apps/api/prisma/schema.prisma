@@ -59,6 +59,7 @@ model Branch {
 }
 
 model User {
+  paymentRequests PaymentRequest[]
   progressAssignments TrainerAssignment[]
   bodyMeasurements BodyMeasurement[]
   workoutPlans WorkoutPlan[]
@@ -154,6 +155,7 @@ model Plan {
 }
 
 model MembershipContract {
+  paymentRequests PaymentRequest[]
   freezeAllowed Boolean @default(true)
   transferAllowed Boolean @default(true)
   changes ContractChange[] @relation("RequestedChange")
@@ -222,6 +224,37 @@ model Payment {
   provider String @default("DEMO")
   contract MembershipContract @relation(fields: [contractId], references: [id])
   actor User @relation(fields: [actorId], references: [id])
+}
+
+enum RequestState {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+}
+
+model PaymentRequest {
+  id String @id @default(uuid())
+  transactionId String @unique @default(uuid())
+  contractId String
+  actorId String
+  amount Int
+  currency String
+  state RequestState @default(PENDING)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  expiresAt DateTime @db.Timestamptz(3)
+  contract MembershipContract @relation(fields:[contractId],references:[id],onDelete:NoAction)
+  actor User @relation(fields:[actorId],references:[id],onDelete:NoAction)
+  events PaymentEvent[]
+  @@index([contractId, state])
+}
+
+model PaymentEvent {
+  id String @id
+  requestId String
+  outcome RequestState
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  request PaymentRequest @relation(fields:[requestId],references:[id],onDelete:NoAction)
 }
 
 model TrainerAvailability {

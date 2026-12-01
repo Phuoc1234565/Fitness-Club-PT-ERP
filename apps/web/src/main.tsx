@@ -1,6 +1,7 @@
 import { lazy,Suspense,useEffect,useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter,NavLink,Navigate,Route,Routes,useLocation } from 'react-router-dom';
+import { OfflinePayment } from './offline-payment';
 import { QueryClient,QueryClientProvider,useQuery,useQueryClient } from '@tanstack/react-query';
 import { Building2, CalendarDays, CircleUserRound, ClipboardList, LayoutDashboard, LogOut, MapPin, QrCode, ScanLine, UsersRound, Wallet, RefreshCw, Layers, Activity, BarChart3, Bell } from 'lucide-react';
 import { api, currency, date, labels, logout, restore, type Actor,type Named,type Workspace } from './api';
@@ -104,6 +105,13 @@ function App() {
     const next:unknown=location.state?.next;
     return <Navigate replace to={typeof next==='string' && next.startsWith('/') && !next.startsWith('//') && !next.includes(String.fromCharCode(92)) && !next.startsWith('/dang-nhap') ? next : '/tong-quan'}/>;
   }
-  return <Club key={actor.id} actor={actor} signOut={()=>{client.clear();setActor(null)}}/>;
+  return <Routes>
+    <Route path="/thanh-toan/:id/gia-lap" element={<OfflinePayment simulate={actor.demo}/>}/>
+    <Route path="/thanh-toan/:id" element={<OfflinePayment/>}/>
+    <Route path="*" element={<Club key={actor.id} actor={actor} signOut={()=>{client.clear();setActor(null)}}/>}/>
+  </Routes>;
 }
-createRoot(document.getElementById('root')!).render(<QueryClientProvider client={cache}><BrowserRouter><Suspense fallback={<main>Đang mở màn hình…</main>}><Routes><Route path="/" element={<PublicHome/>}/><Route path="*" element={<App/>}/></Routes></Suspense></BrowserRouter></QueryClientProvider>);
+createRoot(document.getElementById('root')!).render(<QueryClientProvider client={cache}><BrowserRouter><Suspense fallback={<main>Đang mở màn hình…</main>}><Routes>
+  <Route path="/" element={<PublicHome/>}/>
+  <Route path="*" element={<App/>}/>
+</Routes></Suspense></BrowserRouter></QueryClientProvider>);
