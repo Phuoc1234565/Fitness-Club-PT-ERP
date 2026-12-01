@@ -12,10 +12,14 @@ import { ClubController } from './club.controller';
 import { ClubService } from './club';
 import { Visits } from './visits';
 import { Schedule } from './schedule';
+import { CalendarController } from './calendar';
+import { ChangesController, ChangesService } from './changes';
+import { ScheduleActionsController } from './schedule-actions';
+import { ClassQueueExpiry } from './class-queue-expiry';
 
 @Module({
-  controllers: [AuthController, ClubController],
-  providers: [AuthService, Limits, SessionGuard, Database, ClubService, Visits, Schedule],
+  controllers: [AuthController, ClubController, CalendarController, ChangesController, ScheduleActionsController],
+  providers: [AuthService, Limits, SessionGuard, Database, ClubService, Visits, Schedule, ChangesService, ClassQueueExpiry],
 })
 class ClubModule {}
 

@@ -22,6 +22,20 @@ npm.cmd run dev
 
 Mở http://127.0.0.1:5173. Swagger dev tại http://127.0.0.1:3100/api/docs. `PORT` chọn cổng API, `WEB_ORIGIN` là origin web chính xác được phép gửi yêu cầu xác thực. Khi dùng Vite proxy, web và cookie cùng origin.
 
+## Nâng cấp bản local từ GĐ2 lên GĐ3
+
+Từ thư mục gốc, với PostgreSQL local đang chạy và giữ nguyên file `.env` hiện tại:
+
+```powershell
+npm.cmd run db:generate
+npm.cmd run db:migrate
+npm.cmd run dev
+```
+
+Migration GĐ3 bổ sung lịch, hàng chờ và yêu cầu bảo lưu/chuyển nhượng. Không cần reset hoặc seed lại database hiện có. Nếu web đang chạy trong terminal khác, dừng phiên đó bằng Ctrl+C trước khi chạy lại. Tài khoản hội viên vào cổng riêng; giao diện nhân viên không thay đổi.
+
+Nếu bản demo chưa có gói Sinh viên hoặc lớp Yoga tương lai, chạy `npm.cmd run db:seed -- --catalog-only` để bổ sung danh mục và lịch mẫu, không thay đổi tài khoản/hợp đồng.
+
 ## Tài khoản giả
 
 Tất cả dùng mật khẩu demo tự đặt trong `.env`. Seed lại cập nhật mật khẩu các tài khoản demo. Tài khoản nhân viên và hai hội viên trực thuộc Thủ Dầu Một. Quản trị viên có thể chuyển sang Quận 1 để kiểm tra phạm vi và trạng thái rỗng.
@@ -57,6 +71,12 @@ npm.cmd run build
 ```
 
 ## Demo mốc B
+
+### Nâng cấp từ GĐ2 lên GĐ3
+
+Dừng máy chủ dev, chạy lần lượt `npm.cmd ci`, `npm.cmd run db:generate`, `npm.cmd run db:migrate`, `npm.cmd run db:seed` rồi `npm.cmd run dev`. Giữ cấu hình trong `.env` của workspace. Hai migration mới bổ sung trạng thái đặt lớp, hàng chờ và yêu cầu thay đổi hợp đồng. Seed bổ sung gói Sinh viên 200.000 ₫/tháng và lớp thứ hai để thử đổi lịch.
+
+Mở **Lịch tuần** để xử lý lịch hoặc **Yêu cầu gói tập** để bảo lưu và chuyển nhượng. Xem phần GĐ3 trong [kịch bản demo](docs/demo-script.md).
 
 Lễ tân lập hợp đồng và thu tiền mô phỏng, hội viên lấy QR và đặt PT, huấn luyện viên đánh dấu đã dạy, hội viên xác nhận để số dư từ 10 xuống 9. Màn hình tiền công hiển thị một khoản cho buổi vừa hoàn tất. Quầy có thể quét webcam qua localhost hoặc dùng token thử trong demo. Ảnh của Mai và Huy là chân dung giả lập.
 

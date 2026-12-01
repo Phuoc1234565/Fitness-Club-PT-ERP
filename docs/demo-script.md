@@ -9,7 +9,19 @@ Dùng ba phiên trình duyệt riêng cho lễ tân, hội viên Mai và PT Khá
 5. Hội viên tải lại **Lịch PT** rồi nhấn **Xác nhận đã tập**. Mở **Gói của tôi** để thấy 9/10 buổi. Trong phiên PT, mở **Tiền công PT** để thấy đúng một khoản 150.000 ₫. Mỗi lần xác nhận được bảo vệ bằng giao dịch và khóa theo buổi.
 6. Mở **Lớp nhóm** và đặt Yoga. Để thử hai người tranh suất cuối, bán thêm gói có quyền lớp nhóm cho Huy. Integration test thực hiện hai yêu cầu cùng lúc trên PostgreSQL riêng.
 
-## Ảnh từ luồng Playwright
+## Giao diện hội viên
+
+Cổng hội viên có bố cục riêng: mở QR từ Trang chủ, xem gói và lịch, dùng thanh điều hướng dưới trên điện thoại. Khu lễ tân giữ sidebar và màn hình hợp đồng.
+
+## Demo GĐ3
+
+1. Tại **Hợp đồng**, lễ tân bán gói Sinh viên 200.000 ₫/tháng cho Mai và Huy, sau đó thu tiền mô phỏng. Mai mở QR và vào cửa ngay cả khi chưa đặt buổi tập.
+2. Mở **Lịch tuần** tại Thủ Dầu Một. Chọn tuần có lớp Yoga mẫu (hai và ba ngày sau lần seed). Mai đặt suất cuối, Huy vào hàng chờ. Mai hủy chỗ. Huy mở lại lịch, chọn suất được giữ và nhấn **Nhận suất** trước khi hết 10 phút. Thử đổi sang lớp thứ hai.
+3. Đặt một buổi PT tương lai bằng gói PT đang hoạt động. Trong lịch tuần, thử đổi vào khung giờ đã bận, rồi kiểm tra lịch cũ. Quản lý có thể xử lý ngoại lệ với lý do. Với buổi đã qua giờ bắt đầu, thử ghi nhận vắng mặt và kiểm tra số dư, tiền công.
+4. Trong **Yêu cầu gói tập**, Mai chọn gói, ngày bắt đầu, ngày cuối cùng và lý do bảo lưu. Quản lý mở cùng màn hình để duyệt. Nếu kỳ bảo lưu ảnh hưởng lịch đã đặt, xử lý lịch trước. Thử quét QR trong kỳ bảo lưu bằng tài khoản chỉ có gói đó, rồi so sánh với hội viên còn gói khác có quyền vào cửa.
+5. Trên một gói còn hiệu lực và chưa có lịch cần xử lý, Mai gửi yêu cầu chuyển cho `member2@club.example`. Huy xác nhận nhận gói. Quản lý nhập lý do rồi duyệt. Đối chiếu số dư ở cả hai tài khoản và khoản thu của hợp đồng ban đầu. Xem [quy ước nghiệp vụ](domain-rules.md).
+
+### Ảnh demo GĐ2
 
 ![Hợp đồng giả lập tại quầy](images/hop-dong.png)
 

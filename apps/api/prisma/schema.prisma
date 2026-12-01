@@ -55,6 +55,7 @@ model Branch {
 }
 
 model User {
+  reviews ContractChange[]
   id String @id @default(uuid())
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
@@ -88,6 +89,7 @@ model RoleAssignment {
 }
 
 model MemberProfile {
+  transfersReceived ContractChange[]
   id String @id @default(uuid())
   photoPath String?
   createdAt DateTime @default(now()) @db.Timestamptz(3)
@@ -119,6 +121,8 @@ model RefreshSession {
 }
 
 model Plan {
+  freezeAllowed Boolean @default(true)
+  transferAllowed Boolean @default(true)
   id String @id @default(uuid())
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
@@ -138,6 +142,10 @@ model Plan {
 }
 
 model MembershipContract {
+  freezeAllowed Boolean @default(true)
+  transferAllowed Boolean @default(true)
+  changes ContractChange[] @relation("RequestedChange")
+  receivedFrom ContractChange? @relation("ChangeSuccessor")
   id String @id @default(uuid())
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
@@ -164,6 +172,29 @@ model MembershipContract {
   pt PtBooking[]
   ledger SessionLedger[]
   @@index([memberId, status])
+}
+
+model ContractChange {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  contractId String
+  contract MembershipContract @relation("RequestedChange",fields:[contractId],references:[id])
+  kind String
+  state String @default("PENDING")
+  reason String
+  startsAt DateTime? @db.Timestamptz(3)
+  endsAt DateTime? @db.Timestamptz(3)
+  recipientId String?
+  recipient MemberProfile? @relation(fields:[recipientId],references:[id], onDelete: Restrict)
+  acceptedAt DateTime? @db.Timestamptz(3)
+  reviewerId String?
+  reviewer User? @relation(fields:[reviewerId],references:[id], onDelete: Restrict)
+  reviewedAt DateTime? @db.Timestamptz(3)
+  decisionReason String?
+  successorId String? @unique
+  successor MembershipContract? @relation("ChangeSuccessor",fields:[successorId],references:[id], onDelete: Restrict)
+  @@index([contractId, state])
+  @@index([recipientId])
 }
 
 model Payment {
@@ -263,6 +294,7 @@ model Room {
 }
 
 model ClassSession {
+  cancelledAt DateTime? @db.Timestamptz(3)
   id String @id @default(uuid())
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
@@ -281,6 +313,11 @@ model ClassSession {
 }
 
 model ClassBooking {
+  status String @default("BOOKED")
+  queuedAt DateTime? @db.Timestamptz(3)
+  offerUntil DateTime? @db.Timestamptz(3)
+  reason String?
+  @@index([classId, status, queuedAt, id])
   id String @id @default(uuid())
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
@@ -319,6 +356,7 @@ model CheckInLog {
 }
 
 model AuditLog {
+  reason String?
   id String @id @default(uuid())
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)

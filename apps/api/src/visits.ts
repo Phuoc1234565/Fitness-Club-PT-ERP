@@ -26,7 +26,7 @@ export class Visits {
     const result = await this.db.$transaction(async tx=>{
       const hashed=digest(token);
       const lookup=await tx.checkInToken.findUnique({where:{digest:hashed},select:{memberId:true}});
-      if (lookup) await lock(tx,'qr:'+lookup.memberId);
+      if (lookup) await lock(tx,'qr:'+lookup.memberId,'member:'+lookup.memberId);
       const row=await tx.checkInToken.findUnique({where:{digest:hashed},include:{member:{include:{user:{select:{name:true,enabled:true}}}}}});
       const now=new Date();
       let reason='ACCEPTED';

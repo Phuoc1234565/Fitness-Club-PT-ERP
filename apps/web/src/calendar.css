@@ -1,0 +1,7 @@
+.weekly .week-nav{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.weekly .fc{font-size:.85rem;--fc-border-color:#d8e0d5;--fc-today-bg-color:#f1f7e8}
+.weekly .fc-event{cursor:pointer}
+.weekly .fc-event:focus-visible{outline:3px solid #203d28;outline-offset:1px;z-index:5}
+.weekly .fc-timegrid-slot{height:1.75rem}
+.weekly .fc .fc-list-event-title{white-space:normal}
+.weekly [tabindex="-1"]:focus{outline:0}

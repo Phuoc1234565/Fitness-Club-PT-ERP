@@ -8,15 +8,16 @@ import { effectiveStatus, expiry, heldStatuses } from './domain';
 const planInput = z.object({
   branchId:z.uuid(), name:z.string().trim().min(2).max(100), kind:z.enum(['PT','TERM']),
   sessions:z.int().min(0).max(500), months:z.int().min(1).max(36), price:z.int().min(1).max(2000000000),
-  chain:z.boolean(), groupAccess:z.boolean(), doorAccess:z.boolean()
+  chain:z.boolean(), groupAccess:z.boolean(), doorAccess:z.boolean(),freezeAllowed:z.boolean().default(true),transferAllowed:z.boolean().default(true)
 }).refine(p => p.kind === 'TERM' ? p.sessions === 0 : p.sessions > 0);
 const contractInput = z.object({branchId:z.uuid(),memberId:z.uuid(),planId:z.uuid()});
 
 export function audit(tx:Tx, actor:Actor, branchId:string, action:string, resourceId:string) {
   return tx.auditLog.create({data:{actorId:actor.id,branchId,action,resourceId}});
 }
-export function validAccess(branchId:string, at:Date) {
-  return {status:'ACTIVE' as const, startsAt:{lte:at}, endsAt:{gt:at}, OR:[{branchId},{chain:true}]};
+export function validAccess(branchId:string, at:Date, until?:Date) {
+  return {status:'ACTIVE' as const, startsAt:{lte:at}, endsAt:until?{gte:until}:{gt:at}, OR:[{branchId},{chain:true}],
+    changes:{none:{kind:'FREEZE',state:'APPROVED',startsAt:until?{lt:until}:{lte:at},endsAt:{gt:at}}}};
 }
 
 @Injectable()
@@ -44,16 +45,18 @@ export class ClubService {
       team ? this.db.memberProfile.findMany({where:{branchId},select:people.select,orderBy:{user:{name:'asc'}}}) : [],
       team || owner ? this.db.plan.findMany({where:{branchId},orderBy:{name:'asc'}}) : [],
       team || owner ? this.db.membershipContract.findMany({where:team ? {branchId} : {memberId:owner,OR:[{branchId},{chain:true}]},
-        include:{member:people,_count:{select:{pt:{where:{status:{in:[...heldStatuses]}}}}}},orderBy:{createdAt:'desc'}}) : [],
+        include:{changes:{where:{kind:'FREEZE',state:'APPROVED',startsAt:{lte:now},endsAt:{gt:now}},select:{id:true}},member:people,_count:{select:{pt:{where:{status:{in:[...heldStatuses]}}}}}},orderBy:{createdAt:'desc'}}) : [],
       this.db.user.findMany({where:{enabled:true,roles:{some:{branchId,role:'TRAINER'}}},select:{id:true,name:true,availability:{where:{branchId},select:{weekday:true,fromMinute:true,toMinute:true}}}}),
       this.db.ptBooking.findMany({where:{branchId,...(team ? {} : coach ? {trainerId:actor.id} : {memberId:owner ?? ''})},
         select:{id:true,startsAt:true,endsAt:true,status:true,trainer:name,member:people},orderBy:{startsAt:'desc'}}),
-      this.db.classSession.findMany({where:{branchId,startsAt:{gt:now},...(coach && !team && !owner ? {trainerId:actor.id} : {})},include:{room:name,trainer:name,_count:{select:{bookings:true}},bookings:{where:{memberId:owner ?? ''},select:{id:true}}},orderBy:{startsAt:'asc'}}),
+      this.db.classSession.findMany({where:{branchId,cancelledAt:null,startsAt:{gt:now},...(coach && !team && !owner ? {trainerId:actor.id} : {})},
+        include:{room:name,trainer:name,_count:{select:{bookings:{where:{OR:[{status:'BOOKED'},{status:'OFFERED',offerUntil:{gt:now}}]}}}},
+          bookings:{where:{memberId:owner ?? '',status:'BOOKED'},select:{id:true}}},orderBy:{startsAt:'asc'}}),
       manager || coach ? this.db.commissionEntry.findMany({where:{booking:{branchId},...(manager ? {} : {trainerId:actor.id})},include:{trainer:name},orderBy:{createdAt:'desc'}}) : [],
       team ? this.db.checkInLog.findMany({where:{branchId,accepted:true},select:{id:true,createdAt:true,member:people},orderBy:{createdAt:'desc'},take:10}) : []
     ]);
     return {members,plans,trainers,bookings,classes,commissions,recentVisits,contracts:contracts.map(c=>({
-      ...c,status:effectiveStatus(c,now),held:c._count.pt,available:c.remaining-c._count.pt
+      ...c,status:c.status==='ACTIVE' && c.changes.length?'FROZEN':effectiveStatus(c,now),held:c._count.pt,available:c.remaining-c._count.pt
     }))};
   }
 
@@ -76,7 +79,7 @@ export class ClubService {
       if (!person || !plan) return missing();
       const contract = await tx.membershipContract.create({data:{...input,planName:plan.name,kind:plan.kind,
         total:plan.sessions,remaining:plan.sessions,months:plan.months,price:plan.price,currency:plan.currency,
-        chain:plan.chain,groupAccess:plan.groupAccess,doorAccess:plan.doorAccess}});
+        chain:plan.chain,groupAccess:plan.groupAccess,doorAccess:plan.doorAccess,freezeAllowed:plan.freezeAllowed,transferAllowed:plan.transferAllowed}});
       await audit(tx,actor,input.branchId,'CONTRACT_CREATED',contract.id);
       return contract;
     });
