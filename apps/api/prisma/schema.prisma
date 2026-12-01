@@ -1,0 +1,331 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  SUPER_ADMIN
+  BRANCH_MANAGER
+  SALES
+  TRAINER
+  MEMBER
+}
+
+enum PlanKind {
+  PT
+  TERM
+}
+
+enum ContractStatus {
+  PENDING_PAYMENT
+  ACTIVE
+  FROZEN
+  EXPIRED
+  CANCELLED
+  TRANSFERRED
+}
+
+enum BookingStatus {
+  BOOKED
+  AWAITING_MEMBER_CONFIRMATION
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+model Branch {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  name String @unique
+  roles RoleAssignment[]
+  members MemberProfile[]
+  availability TrainerAvailability[]
+  exceptions TrainerLeave[]
+  plans Plan[]
+  contracts MembershipContract[]
+  rooms Room[]
+  classes ClassSession[]
+  bookings PtBooking[]
+  scans CheckInLog[]
+  audit AuditLog[]
+}
+
+model User {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  email String @unique
+  name String
+  passwordHash String
+  enabled Boolean @default(true)
+  roles RoleAssignment[]
+  profile MemberProfile?
+  sessions RefreshSession[]
+  availability TrainerAvailability[]
+  leaves TrainerLeave[]
+  classes ClassSession[]
+  pt PtBooking[]
+  commissions CommissionEntry[]
+  payments Payment[]
+  audit AuditLog[]
+  scans CheckInLog[]
+}
+
+model RoleAssignment {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  userId String
+  branchId String
+  role Role
+  user User @relation(fields: [userId], references: [id])
+  branch Branch @relation(fields: [branchId], references: [id])
+  @@unique([userId, branchId, role])
+}
+
+model MemberProfile {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  userId String @unique
+  branchId String
+  user User @relation(fields: [userId], references: [id])
+  branch Branch @relation(fields: [branchId], references: [id])
+  contracts MembershipContract[]
+  pt PtBooking[]
+  classes ClassBooking[]
+  tokens CheckInToken[]
+  scans CheckInLog[]
+}
+
+model RefreshSession {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  userId String
+  digest String @unique
+  accessDigest String @unique
+  family String
+  expiresAt DateTime @db.Timestamptz(3)
+  usedAt DateTime? @db.Timestamptz(3)
+  revoked Boolean @default(false)
+  user User @relation(fields: [userId], references: [id])
+  @@index([family])
+}
+
+model Plan {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  branchId String
+  name String
+  kind PlanKind
+  sessions Int
+  months Int
+  price Int
+  chain Boolean
+  groupAccess Boolean
+  doorAccess Boolean
+  currency String @default("VND")
+  branch Branch @relation(fields: [branchId], references: [id])
+  contracts MembershipContract[]
+  @@unique([branchId, name])
+}
+
+model MembershipContract {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  memberId String
+  branchId String
+  planId String
+  planName String
+  kind PlanKind
+  total Int
+  remaining Int
+  months Int
+  price Int
+  currency String
+  chain Boolean
+  groupAccess Boolean
+  doorAccess Boolean
+  status ContractStatus @default(PENDING_PAYMENT)
+  startsAt DateTime? @db.Timestamptz(3)
+  endsAt DateTime? @db.Timestamptz(3)
+  member MemberProfile @relation(fields: [memberId], references: [id])
+  branch Branch @relation(fields: [branchId], references: [id])
+  plan Plan @relation(fields: [planId], references: [id])
+  payment Payment?
+  pt PtBooking[]
+  ledger SessionLedger[]
+  @@index([memberId, status])
+}
+
+model Payment {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  contractId String @unique
+  actorId String
+  amount Int
+  currency String
+  provider String @default("DEMO")
+  contract MembershipContract @relation(fields: [contractId], references: [id])
+  actor User @relation(fields: [actorId], references: [id])
+}
+
+model TrainerAvailability {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  branchId String
+  trainerId String
+  weekday Int
+  fromMinute Int
+  toMinute Int
+  branch Branch @relation(fields: [branchId], references: [id])
+  trainer User @relation(fields: [trainerId], references: [id])
+  @@unique([trainerId, branchId, weekday, fromMinute])
+}
+
+model TrainerLeave {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  branchId String
+  trainerId String
+  startsAt DateTime @db.Timestamptz(3)
+  endsAt DateTime @db.Timestamptz(3)
+  branch Branch @relation(fields: [branchId], references: [id])
+  trainer User @relation(fields: [trainerId], references: [id])
+  @@index([trainerId, startsAt])
+}
+
+model PtBooking {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  branchId String
+  trainerId String
+  memberId String
+  contractId String
+  startsAt DateTime @db.Timestamptz(3)
+  endsAt DateTime @db.Timestamptz(3)
+  status BookingStatus @default(BOOKED)
+  rate Int
+  branch Branch @relation(fields: [branchId], references: [id])
+  trainer User @relation(fields: [trainerId], references: [id])
+  member MemberProfile @relation(fields: [memberId], references: [id])
+  contract MembershipContract @relation(fields: [contractId], references: [id])
+  ledger SessionLedger?
+  commission CommissionEntry?
+  @@index([trainerId, startsAt])
+  @@index([memberId, startsAt])
+  @@index([branchId, startsAt])
+}
+
+model SessionLedger {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  bookingId String @unique
+  contractId String
+  delta Int
+  booking PtBooking @relation(fields: [bookingId], references: [id])
+  contract MembershipContract @relation(fields: [contractId], references: [id])
+}
+
+model CommissionEntry {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  bookingId String @unique
+  trainerId String
+  amount Int
+  booking PtBooking @relation(fields: [bookingId], references: [id])
+  trainer User @relation(fields: [trainerId], references: [id])
+}
+
+model Room {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  branchId String
+  name String
+  branch Branch @relation(fields: [branchId], references: [id])
+  classes ClassSession[]
+  @@unique([branchId, name])
+}
+
+model ClassSession {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  branchId String
+  roomId String
+  trainerId String
+  name String
+  capacity Int
+  startsAt DateTime @db.Timestamptz(3)
+  endsAt DateTime @db.Timestamptz(3)
+  branch Branch @relation(fields: [branchId], references: [id])
+  room Room @relation(fields: [roomId], references: [id])
+  trainer User @relation(fields: [trainerId], references: [id])
+  bookings ClassBooking[]
+  @@index([branchId, startsAt])
+}
+
+model ClassBooking {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  classId String
+  memberId String
+  session ClassSession @relation(fields: [classId], references: [id])
+  member MemberProfile @relation(fields: [memberId], references: [id])
+  @@unique([classId, memberId])
+}
+
+model CheckInToken {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  memberId String
+  digest String @unique
+  expiresAt DateTime @db.Timestamptz(3)
+  usedAt DateTime? @db.Timestamptz(3)
+  member MemberProfile @relation(fields: [memberId], references: [id])
+  @@index([memberId])
+}
+
+model CheckInLog {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  branchId String
+  actorId String
+  memberId String?
+  accepted Boolean
+  reason String
+  branch Branch @relation(fields: [branchId], references: [id])
+  actor User @relation(fields: [actorId], references: [id])
+  member MemberProfile? @relation(fields: [memberId], references: [id])
+  @@index([branchId, createdAt])
+}
+
+model AuditLog {
+  id String @id @default(uuid())
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  actorId String
+  branchId String
+  action String
+  resourceId String
+  actor User @relation(fields: [actorId], references: [id])
+  branch Branch @relation(fields: [branchId], references: [id])
+  @@index([branchId, createdAt])
+}

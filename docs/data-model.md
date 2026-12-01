@@ -1,0 +1,34 @@
+# Mô hình dữ liệu
+
+## Mốc A và B
+
+```mermaid
+erDiagram
+  Branch ||--o{ RoleAssignment : phan_quyen
+  User ||--o{ RoleAssignment : dam_nhiem
+  User ||--o{ RefreshSession : dang_nhap
+  User ||--o| MemberProfile : hoi_vien
+  Branch ||--o{ MemberProfile : quan_ly
+  Branch ||--o{ Plan : ban
+  Plan ||--o{ MembershipContract : chup_quyen_loi
+  MemberProfile ||--o{ MembershipContract : so_huu
+  MembershipContract ||--o| Payment : thu_tien
+  User ||--o{ TrainerAvailability : gio_ranh
+  User ||--o{ TrainerLeave : nghi
+  MembershipContract ||--o{ PtBooking : giu_buoi
+  User ||--o{ PtBooking : huan_luyen
+  PtBooking ||--o| SessionLedger : tru_buoi
+  PtBooking ||--o| CommissionEntry : tinh_cong
+  MemberProfile ||--o{ CheckInToken : cap_ma
+  MemberProfile o|--o{ CheckInLog : vao_cua
+  Room ||--o{ ClassSession : to_chuc
+  ClassSession ||--o{ ClassBooking : giu_cho
+  MemberProfile ||--o{ ClassBooking : dang_ky
+  User ||--o{ AuditLog : thao_tac
+```
+
+PT là User có RoleAssignment TRAINER. Gói một cơ sở dùng branchId, gói toàn chuỗi dùng chain. Khi bán, hợp đồng chụp tên gói, loại, số buổi, số tháng, giá, tiền tệ và quyền vào cửa/lớp nhóm.
+
+## Mốc sau
+
+Mốc C bổ sung hàng chờ, yêu cầu thay đổi hợp đồng và lịch sử xử lý ngoại lệ. Mốc D bổ sung phân công PT–hội viên, số đo, giáo án, chứng từ và kỳ đối soát.

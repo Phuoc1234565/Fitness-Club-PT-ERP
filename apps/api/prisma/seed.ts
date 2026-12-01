@@ -1,0 +1,48 @@
+import { hash } from 'bcryptjs';
+import type { Role } from '@prisma/client';
+import { demo } from '../src/config';
+import { Database, lock } from '../src/db';
+import { localTime } from '../src/domain';
+
+async function seed() {
+  const password = process.env.DEMO_PASSWORD;
+  if (!demo() || !password || password.length<10) throw new Error('Seed yêu cầu dev/test, DEMO_MODE=true và DEMO_PASSWORD ít nhất 10 ký tự.');
+  const db=new Database();
+  const passwordHash=await hash(password,10);
+  try {
+    await db.$transaction(async tx=>{
+      await lock(tx,'seed');
+      const main=await tx.branch.upsert({where:{name:'Thủ Dầu Một'},create:{name:'Thủ Dầu Một'},update:{}});
+      await tx.branch.upsert({where:{name:'Quận 1'},create:{name:'Quận 1'},update:{}});
+      const branchId=main.id;
+      const accounts:[string,string,Role][]=[
+        ['admin','An Nguyễn','SUPER_ADMIN'],['manager','Minh Trần','BRANCH_MANAGER'],['sales','Linh Lê','SALES'],
+        ['trainer','Khánh Phạm','TRAINER'],['member','Mai Nguyễn','MEMBER'],['member2','Huy Lâm','MEMBER']
+      ];
+      for (const [alias,name,role] of accounts) {
+        const email=alias+'@club.example';
+        const user=await tx.user.upsert({where:{email},create:{email,name,passwordHash},update:{passwordHash}});
+        await tx.roleAssignment.upsert({where:{userId_branchId_role:{userId:user.id,branchId,role}},create:{userId:user.id,branchId,role},update:{}});
+        if (role==='MEMBER') await tx.memberProfile.upsert({where:{userId:user.id},create:{userId:user.id,branchId},update:{}});
+      }
+      const {id:trainerId}=await tx.user.findUniqueOrThrow({where:{email:'trainer@club.example'}});
+      for (let weekday=0;weekday<7;weekday++) {
+        const key={branchId,trainerId,weekday,fromMinute:360};
+        await tx.trainerAvailability.upsert({where:{trainerId_branchId_weekday_fromMinute:key},create:{...key,toMinute:1320},update:{}});
+      }
+      for (const plan of [
+        {name:'PT cá nhân · 10 buổi',kind:'PT' as const,sessions:10,months:3,price:3500000},
+        {name:'Thẻ tập · 1 tháng',kind:'TERM' as const,sessions:0,months:1,price:650000}
+      ]) {
+        await tx.plan.upsert({where:{branchId_name:{branchId,name:plan.name}},create:{...plan,branchId,chain:false,groupAccess:true,doorAccess:true},update:{}});
+      }
+      const room=await tx.room.upsert({where:{branchId_name:{branchId,name:'Studio 01'}},create:{branchId,name:'Studio 01'},update:{}});
+      if (!await tx.classSession.count({where:{branchId,name:'Yoga nền tảng',startsAt:{gt:new Date()}}})) {
+        const day=localTime(new Date());
+        const startsAt=new Date(Date.UTC(day.getUTCFullYear(),day.getUTCMonth(),day.getUTCDate()+2,11));
+        await tx.classSession.create({data:{branchId,trainerId,roomId:room.id,name:'Yoga nền tảng',capacity:1,startsAt,endsAt:new Date(+startsAt+3600000)}});
+      }
+    },{timeout:30000});
+  } finally { await db.$disconnect(); }
+}
+seed().then(()=>console.log('Đã chuẩn bị hai cơ sở và tài khoản demo.')).catch(e=>{console.error(e.message);process.exitCode=1;});
