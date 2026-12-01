@@ -10,15 +10,15 @@ type PortalProps = {
   name:string; items:Item[]; branches:Named[]; branchId:string; chooseBranch:(id:string)=>void;
   refresh?:()=>void; busy:boolean; signOut:()=>void; children:ReactNode;
 };
-const tabLabels: Record<string,string> = {'/':'Trang chủ','/hop-dong':'Gói tập','/qr':'QR vào cửa','/lop-nhom':'Lớp nhóm','/lich-tuan':'Lịch tuần'};
-const tabs=['/','/hop-dong','/qr','/lop-nhom','/lich-tuan'];
+const tabLabels: Record<string,string> = {'/tong-quan':'Trang chủ','/hop-dong':'Gói tập','/qr':'QR vào cửa','/lop-nhom':'Lớp nhóm','/lich-tuan':'Lịch tuần'};
+const tabs=['/tong-quan','/hop-dong','/qr','/lop-nhom','/lich-tuan'];
 
 export function MemberPortal({name,items,branches,branchId,chooseBranch,refresh,busy,signOut,children}:PortalProps) {
   const initials=name.trim().split(/\s+/).slice(-2).map(word=>word[0]).join('').toUpperCase();
   return <div className="member-portal">
     <a className="mp-skip" href="#member-content">Đến nội dung chính</a>
     <header className="mp-header"><div className="mp-frame mp-banner">
-      <NavLink className="mp-brand" to="/" aria-label="Nhịp Club, trang chủ"><Brand/></NavLink>
+      <NavLink className="mp-brand" to="/tong-quan" aria-label="Nhịp Club, trang chủ"><Brand/></NavLink>
       <div className="mp-account"><span className="mp-avatar" aria-hidden="true">{initials}</span><span className="mp-name"><b>{name}</b><span>Hội viên</span></span>
       <button type="button" className="mp-signout" aria-label="Đăng xuất" onClick={signOut}><LogOut size={17}/><span>Đăng xuất</span></button></div>
     </div></header>
@@ -44,7 +44,7 @@ export function MemberPortal({name,items,branches,branchId,chooseBranch,refresh,
 
 export function MemberHome({data,name,branchName}:{data?:Workspace; name:string; branchName?:string}) {
   const now=Date.now();
-  const contracts=(data?.contracts || []).filter(c=>c.kind==='TERM');
+  const contracts=(data?.contracts || []).filter(c=>c.kind==='TERM' || c.kind==='DAY');
   const active=contracts.filter(c=>c.status==='ACTIVE' && (!c.endsAt || Date.parse(c.endsAt)>=now))
     .sort((a,b)=>(b.endsAt ? Date.parse(b.endsAt):0)-(a.endsAt ? Date.parse(a.endsAt):0))[0];
   const booked=(data?.bookings || []).filter(b=>b.status==='BOOKED' && Date.parse(b.startsAt)>now).sort((a,b)=>Date.parse(a.startsAt)-Date.parse(b.startsAt));

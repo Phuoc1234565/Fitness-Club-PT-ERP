@@ -1,15 +1,17 @@
 import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
+import { hash } from 'bcryptjs';
 import { Database, lock, Tx } from './db';
 import { Actor, allows, conflict, forbidden, missing, requireRoles, staff } from './http';
 import { demo } from './config';
-import { effectiveStatus, expiry, heldStatuses } from './domain';
+import { effectiveStatus, expiry, heldStatuses, dayPassExpiry } from './domain';
 
 const planInput = z.object({
-  branchId:z.uuid(), name:z.string().trim().min(2).max(100), kind:z.enum(['PT','TERM']),
-  sessions:z.int().min(0).max(500), months:z.int().min(1).max(36), price:z.int().min(1).max(2000000000),
-  chain:z.boolean(), groupAccess:z.boolean(), doorAccess:z.boolean(),freezeAllowed:z.boolean().default(true),transferAllowed:z.boolean().default(true)
-}).refine(p => p.kind === 'TERM' ? p.sessions === 0 : p.sessions > 0);
+  branchId:z.uuid(), name:z.string().trim().min(2).max(100), kind:z.enum(['PT','TERM','DAY']),
+  sessions:z.int().min(0).max(500), months:z.int().min(0).max(36), price:z.int().min(1).max(2000000000),
+  chain:z.boolean(), groupAccess:z.boolean(), doorAccess:z.boolean(),freezeAllowed:z.boolean().default(true),transferAllowed:z.boolean().default(true),publicListing:z.boolean().default(false)
+}).refine(p => p.kind==='DAY'?p.sessions===0 && p.months===0 && p.doorAccess && !p.groupAccess && !p.chain && !p.freezeAllowed && !p.transferAllowed : p.months>0 && (p.kind==='TERM'?p.sessions===0:p.sessions>0));
+const memberInput=z.object({branchId:z.uuid(), name:z.string().trim().min(2).max(90), email:z.email().max(254).transform(v=>v.toLowerCase()), password:z.string().min(10).max(64).refine(v=>Buffer.byteLength(v,'utf8')<=72)});
 const contractInput = z.object({branchId:z.uuid(),memberId:z.uuid(),planId:z.uuid()});
 
 export function audit(tx:Tx, actor:Actor, branchId:string, action:string, resourceId:string) {
@@ -60,6 +62,20 @@ export class ClubService {
     }))};
   }
 
+  async createMember(actor:Actor,raw:unknown){
+    const {branchId,name,email,password}=memberInput.parse(raw);
+    requireRoles(actor,branchId,staff);
+    const passwordHash=await hash(password,12);
+    return this.db.$transaction(async tx=>{
+      const user=await tx.user.create({data:{name,email,passwordHash}});
+      await tx.roleAssignment.create({data:{userId:user.id,branchId,role:'MEMBER'}});
+      const attendee=await tx.memberProfile.create({data:{branchId,userId:user.id},select:{id:true,user:{select:{name:true,email:true}}}});
+      await audit(tx,actor,branchId,'MEMBER_CREATED',attendee.id);
+      return attendee;
+    });
+  }
+
+
   async createPlan(actor:Actor, body:unknown) {
     const data=planInput.parse(body);
     requireRoles(actor,data.branchId,staff);
@@ -96,7 +112,7 @@ export class ClubService {
       if (c.status!=='PENDING_PAYMENT') return conflict('CONTRACT_STATE','Hợp đồng chưa thể thu tiền.');
       const now=new Date();
       const payment=await tx.payment.create({data:{contractId:id,actorId:actor.id,amount:c.price,currency:c.currency}});
-      await tx.membershipContract.update({where:{id},data:{status:'ACTIVE',startsAt:now,endsAt:expiry(now,c.months)}});
+      await tx.membershipContract.update({where:{id},data:{status:'ACTIVE',startsAt:now,endsAt:c.kind==='DAY'?dayPassExpiry(now):expiry(now,c.months)}});
       await audit(tx,actor,c.branchId,'PAYMENT_DEMO',c.id);
       return payment;
     });

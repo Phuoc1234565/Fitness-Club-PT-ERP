@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import pg from 'pg';
+import {call,signIn} from './helpers';
+
+test('Bảng giá công khai chỉ chứa gói đã công bố; vé ngày dùng 24 giờ và chỉ tại chi nhánh bán',async t=>{
+  const publicList=await call('public/catalog');
+  assert.equal(publicList.status,200);
+  const branch=publicList.data.branches.find((b:{name:string})=>b.name==='Thủ Dầu Một');
+  assert.ok(branch);
+  const plan=branch.plans.find((p:{kind:string})=>p.kind==='DAY');
+  assert.deepEqual([plan.price,plan.months,plan.sessions,plan.doorAccess,plan.groupAccess,plan.chain],[50000,0,0,true,false,false]);
+  assert.deepEqual(Object.keys(plan).sort(),['chain','currency','doorAccess','groupAccess','id','kind','months','name','price','sessions']);
+  const [sales,member,admin]=await Promise.all(['sales','member','admin'].map(signIn));
+  const branchId=branch.id;
+  const {id:memberId}=(await call('me',member)).data.profile;
+  const privatePlan={branchId,name:'Nội bộ không công bố',kind:'TERM',sessions:0,months:1,price:80000,doorAccess:true,groupAccess:false,chain:false};
+  assert.equal((await call('plans',sales,privatePlan)).status,201);
+  assert.equal(JSON.stringify((await call('public/catalog')).data).includes(privatePlan.name),false);
+  assert.equal((await call('plans',sales,{...privatePlan,name:'Vé không hợp lệ',kind:'DAY',months:0,chain:true})).status,400);
+  const sold=await call('contracts',sales,{branchId,memberId,planId:plan.id});
+  assert.equal(sold.status,201);
+  assert.equal((await call('contracts/'+sold.data.id+'/payments',sales,{})).status,201);
+  const client=new pg.Client({connectionString:process.env.DATABASE_URL});await client.connect();t.after(()=>client.end());
+  const saved=(await client.query('SELECT "startsAt","endsAt","freezeAllowed","transferAllowed" FROM "MembershipContract" WHERE id=$1',[sold.data.id])).rows[0];
+  assert.equal(+saved.endsAt-+saved.startsAt,86_400_000);
+  assert.equal(saved.freezeAllowed,false);assert.equal(saved.transferAllowed,false);
+  const qr=async()=>(await call('check-in/tokens',member,{})).data.token;
+  const otherBranchId=(await call('branches',admin)).data.find((b:{id:string})=>b.id!==branchId).id;
+  assert.equal((await call('check-in/scan',admin,{branchId:otherBranchId,token:await qr()})).data.code,'NO_ACCESS');
+  assert.equal((await call('check-in/scan',sales,{branchId,token:await qr()})).data.accepted,true);
+  await client.query('UPDATE "MembershipContract" SET "startsAt"=now()-interval \'25 hours\', "endsAt"=now()-interval \'1 hour\' WHERE id=$1',[sold.data.id]);
+  const expired=await call('check-in/scan',sales,{branchId,token:await qr()});
+  assert.equal(expired.status,409);assert.equal(expired.data.code,'NO_ACCESS');
+});

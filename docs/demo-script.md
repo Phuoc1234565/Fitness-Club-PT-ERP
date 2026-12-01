@@ -26,3 +26,10 @@ Cổng hội viên có bố cục riêng: mở QR từ Trang chủ, xem gói và
 ![Hợp đồng giả lập tại quầy](images/hop-dong.png)
 
 ![Gói tập trên màn hình hội viên](images/goi-hoi-vien.png)
+
+## Demo GĐ4
+
+1. Mở `/` trong tab ẩn danh (không cần tài khoản). Xem **Vé gym 1 ngày**, **Sinh viên** và **Thẻ tập · 1 tháng** trước nhóm PT/Yoga. Chọn một gói → **Đăng ký tại quầy**. Đây là chỉ dẫn đăng ký, không phải thanh toán online.
+2. Lễ tân đăng nhập tại `/dang-nhap`. Khách mới: vào **Hội viên → Tạo hội viên** ở quầy. Sau đó vào **Hợp đồng**, chọn hội viên và **Vé gym 1 ngày**, lập hợp đồng rồi nhấn **Thu tiền mô phỏng**. Hội viên mở **QR của tôi**. Quầy đúng chi nhánh kiểm tra được trong 24 giờ; ca quá hạn và sai chi nhánh được kiểm thử trên database test riêng.
+3. Quản lý vào **Phân công PT** và gán Khánh cho Mai. PT mở **Hồ sơ tập luyện**, nhập một số đo giả và tạo giáo án. Mai mở **Tiến độ** để kiểm tra; tài khoản Sales, quản lý và hội viên khác không xem số đo của Mai.
+4. Quản lý mở **Báo cáo chi nhánh**, chọn khoảng ngày bao gồm giao dịch ở bước 2 rồi tải CSV. Khoản thu hiển thị là mô phỏng, không phải tiền giao dịch thật.

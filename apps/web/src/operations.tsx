@@ -13,6 +13,24 @@ function useAction(refresh:Props['refresh']){
   return {act,pending,notice};
 }
 function values(e:FormEvent<HTMLFormElement>){e.preventDefault();return new FormData(e.currentTarget)}
+export function AddMember({branchId,refresh}:{branchId:string;refresh:Props['refresh']}){
+  const {act,pending,notice}=useAction(refresh);
+  return <Panel title="Đăng ký hội viên tại quầy">{notice}
+    <form onSubmit={e=>{
+      const f=values(e),form=e.currentTarget;
+      const name=f.get('name'),email=f.get('email'),password=f.get('password');
+      const input=form.elements.namedItem('password');
+      if(input instanceof HTMLInputElement)input.value='';
+      void act('members',{branchId,name,email,password},'Đã tạo hội viên. Bạn có thể lập hợp đồng cho tài khoản này.');
+    }}>
+      <div className="cols"><label>Họ và tên<input name="name" autoComplete="off" minLength={2} maxLength={90} required/></label>
+      <label>Email đăng nhập<input name="email" type="email" autoComplete="off" required/></label>
+      <label>Mật khẩu ban đầu<input name="password" type="password" minLength={10} maxLength={64} autoComplete="new-password" required/></label></div>
+      <p className="muted">Để hội viên tự nhập mật khẩu tại quầy. Không dùng lại mật khẩu tài khoản khác.</p>
+      <Button disabled={pending}>Tạo hội viên</Button>
+    </form></Panel>;
+}
+
 export function Contracts({data,actor,branchId,refresh,team}:Props & {team:boolean}){
   const {act,pending,notice}=useAction(refresh);
   const [kind,setKind]=useState('PT');
@@ -21,10 +39,10 @@ export function Contracts({data,actor,branchId,refresh,team}:Props & {team:boole
   }}><div className="cols"><label>Hội viên<select required name="member" defaultValue=""><option value="" disabled>Chọn hội viên</option>{data.members.map(m=><option key={m.id} value={m.id}>{m.user.name}</option>)}</select></label>
   <label>Gói tập<select required name="plan" defaultValue=""><option value="" disabled>Chọn gói tập</option>{data.plans.map(p=><option key={p.id} value={p.id}>{p.name} · {currency(p.price)}</option>)}</select></label></div><Button disabled={pending}>Lập hợp đồng</Button></form></Panel>}
   {team && <div className="panel"><details><summary>Tạo gói tập mới</summary><form onSubmit={e=>{
-    const f=values(e);void act('plans',{branchId,name:f.get('name'),kind,sessions:kind==='TERM'?0:Number(f.get('sessions')),months:Number(f.get('months')),price:Number(f.get('price')),doorAccess:f.has('door'),groupAccess:f.has('group'),chain:f.has('chain'),freezeAllowed:f.has('freeze'),transferAllowed:f.has('transfer')},'Đã tạo gói tập.');
-  }}><label>Tên gói<input name="name" required minLength={2} maxLength={100}/></label><div className="cols"><label>Loại gói<select value={kind} onChange={e=>setKind(e.target.value)}><option value="PT">Huấn luyện cá nhân</option><option value="TERM">Gói thời hạn</option></select></label>
-  {kind==='PT' && <label>Số buổi<input name="sessions" type="number" min={1} max={500} defaultValue={10} required/></label>}<label>Thời hạn (tháng)<input type="number" name="months" min={1} max={36} defaultValue={3} required/></label><label>Giá (VND)<input name="price" type="number" min={1} max={2000000000} required/></label></div>
-  <div className="checks"><label><input name="door" type="checkbox" defaultChecked/> Vào cửa</label><label><input name="group" type="checkbox" defaultChecked/> Lớp nhóm</label><label><input name="chain" type="checkbox"/> Toàn chuỗi</label><label><input name="freeze" type="checkbox" defaultChecked/> Bảo lưu</label><label><input name="transfer" type="checkbox" defaultChecked/> Chuyển nhượng</label></div><Button disabled={pending}>Lưu gói tập</Button></form></details></div>}
+    const f=values(e);void act('plans',{branchId,name:f.get('name'),kind,sessions:kind==='PT'?Number(f.get('sessions')):0,months:kind==='DAY'?0:Number(f.get('months')),price:Number(f.get('price')),doorAccess:kind==='DAY'||f.has('door'),groupAccess:kind!=='DAY'&&f.has('group'),chain:kind!=='DAY'&&f.has('chain'),freezeAllowed:kind!=='DAY'&&f.has('freeze'),transferAllowed:kind!=='DAY'&&f.has('transfer'),publicListing:f.has('publicListing')},'Đã tạo gói tập.');
+  }}><label>Tên gói<input name="name" required minLength={2} maxLength={100}/></label><div className="cols"><label>Loại gói<select value={kind} onChange={e=>setKind(e.target.value)}><option value="PT">Huấn luyện cá nhân</option><option value="TERM">Gói thời hạn</option><option value="DAY">Vé gym 1 ngày</option></select></label>
+  {kind==='PT' && <label>Số buổi<input name="sessions" type="number" min={1} max={500} defaultValue={10} required/></label>}{kind!=="DAY" && <label>Thời hạn (tháng)<input type="number" name="months" min={1} max={36} defaultValue={3} required/></label>}<label>Giá (VND)<input name="price" type="number" min={1} max={2000000000} required/></label></div>
+  {kind==="DAY" && <p className="muted">Vé có hiệu lực 24 giờ sau khi thu tiền, chỉ dùng để tự tập tại chi nhánh bán vé.</p>}<div className="checks">{kind!=="DAY" && <><label><input name="door" type="checkbox" defaultChecked/> Vào cửa</label><label><input name="group" type="checkbox" defaultChecked/> Lớp nhóm</label><label><input name="chain" type="checkbox"/> Toàn chuỗi</label><label><input name="freeze" type="checkbox" defaultChecked/> Bảo lưu</label><label><input name="transfer" type="checkbox" defaultChecked/> Chuyển nhượng</label></>}<label><input name="publicListing" type="checkbox"/> Hiện trên bảng giá công khai</label></div><Button disabled={pending}>Lưu gói tập</Button></form></details></div>}
   <Panel title="Danh sách hợp đồng">{data.contracts.map(c=><article className="row" key={c.id}><div><b>{c.planName}</b><p>{c.member.user.name} · {currency(c.price)}</p>
   {c.kind==='PT' && <p>Còn {c.remaining}/{c.total} buổi · Đang giữ {c.held} · Có thể đặt {c.available}</p>}{c.endsAt && <p>Hết hạn {date(c.endsAt)}</p>}</div><div className="actions"><State value={c.status}/>
   {team && c.status==='PENDING_PAYMENT' && actor.demo && <Button disabled={pending} onClick={()=>void act('contracts/'+c.id+'/payments',{},'Đã thu tiền mô phỏng và kích hoạt hợp đồng.')}>Thu tiền mô phỏng</Button>}</div></article>)}{!data.contracts.length && <Empty>Chưa có hợp đồng.</Empty>}</Panel></>;

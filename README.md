@@ -36,6 +36,16 @@ Migration GĐ3 bổ sung lịch, hàng chờ và yêu cầu bảo lưu/chuyển 
 
 Nếu bản demo chưa có gói Sinh viên hoặc lớp Yoga tương lai, chạy `npm.cmd run db:seed -- --catalog-only` để bổ sung danh mục và lịch mẫu, không thay đổi tài khoản/hợp đồng.
 
+## Nâng cấp từ GĐ3: trang chủ và vé ngày
+
+- Trang công khai: `/` · Đăng nhập: `/dang-nhap` · Tổng quan riêng sau khi đăng nhập: `/tong-quan`.
+- Chạy `npm.cmd run db:generate` rồi `npm.cmd run db:migrate`. Không reset database hiện có. Với bản demo đang chạy, `npm.cmd run db:seed -- --catalog-only` bổ sung và bật hiển thị các gói mẫu mà không đổi tài khoản hay hợp đồng.
+- Vé gym 1 ngày có giá demo 50.000đ, hiệu lực đúng 24 giờ kể từ lúc thu tiền mô phỏng, chỉ tự tập tại chi nhánh bán. Không có quyền lớp nhóm/PT, không bảo lưu hay chuyển nhượng.
+- Chỉ các gói được chọn **Hiện trên bảng giá công khai** mới xuất hiện cho khách. Hình phòng gym là minh họa; địa chỉ và giờ thật chưa được cấu hình.
+- Quản lý phân công PT nhưng không có quyền đọc InBody. PT được phân công có thể nhập số đo và tạo giáo án; hội viên đọc hồ sơ của chính mình. Dùng dữ liệu mẫu khi demo.
+- Báo cáo chi nhánh thống kê gói, lượt vào và số tiền đã thu mô phỏng; tải CSV theo bộ lọc. Không bao gồm dữ liệu InBody.
+
+
 ## Tài khoản giả
 
 Tất cả dùng mật khẩu demo tự đặt trong `.env`. Seed lại cập nhật mật khẩu các tài khoản demo. Tài khoản nhân viên và hai hội viên trực thuộc Thủ Dầu Một. Quản trị viên có thể chuyển sang Quận 1 để kiểm tra phạm vi và trạng thái rỗng.

@@ -17,6 +17,7 @@ enum Role {
 enum PlanKind {
   PT
   TERM
+  DAY
 }
 
 enum ContractStatus {
@@ -37,6 +38,9 @@ enum BookingStatus {
 }
 
 model Branch {
+  progressAssignments TrainerAssignment[]
+  bodyMeasurements BodyMeasurement[]
+  workoutPlans WorkoutPlan[]
   id String @id @default(uuid())
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
@@ -55,6 +59,9 @@ model Branch {
 }
 
 model User {
+  progressAssignments TrainerAssignment[]
+  bodyMeasurements BodyMeasurement[]
+  workoutPlans WorkoutPlan[]
   reviews ContractChange[]
   id String @id @default(uuid())
   createdAt DateTime @default(now()) @db.Timestamptz(3)
@@ -89,6 +96,9 @@ model RoleAssignment {
 }
 
 model MemberProfile {
+  progressAssignments TrainerAssignment[]
+  bodyMeasurements BodyMeasurement[]
+  workoutPlans WorkoutPlan[]
   transfersReceived ContractChange[]
   id String @id @default(uuid())
   photoPath String?
@@ -121,6 +131,7 @@ model RefreshSession {
 }
 
 model Plan {
+  publicListing Boolean @default(false)
   freezeAllowed Boolean @default(true)
   transferAllowed Boolean @default(true)
   id String @id @default(uuid())
@@ -139,6 +150,7 @@ model Plan {
   branch Branch @relation(fields: [branchId], references: [id])
   contracts MembershipContract[]
   @@unique([branchId, name])
+  @@index([publicListing, branchId])
 }
 
 model MembershipContract {
@@ -367,4 +379,52 @@ model AuditLog {
   actor User @relation(fields: [actorId], references: [id])
   branch Branch @relation(fields: [branchId], references: [id])
   @@index([branchId, createdAt])
+}
+
+
+model TrainerAssignment {
+  id String @id @default(uuid())
+  branchId String
+  memberId String
+  trainerId String
+  enabled Boolean @default(true)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  branch Branch @relation(fields: [branchId], references: [id])
+  member MemberProfile @relation(fields: [memberId], references: [id])
+  trainer User @relation(fields: [trainerId], references: [id])
+  @@unique([branchId, memberId, trainerId])
+  @@index([branchId, trainerId])
+}
+
+model BodyMeasurement {
+  id String @id @default(uuid())
+  branchId String
+  memberId String
+  trainerId String
+  measuredAt String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  weightKg Float
+  fatPercent Float?
+  muscleKg Float?
+  bmi Float?
+  visceralFat Float?
+  branch Branch @relation(fields: [branchId], references: [id])
+  member MemberProfile @relation(fields: [memberId], references: [id])
+  trainer User @relation(fields: [trainerId], references: [id])
+  @@index([branchId, memberId, measuredAt])
+}
+
+model WorkoutPlan {
+  id String @id @default(uuid())
+  branchId String
+  memberId String
+  trainerId String
+  title String
+  exercises Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  branch Branch @relation(fields: [branchId], references: [id])
+  member MemberProfile @relation(fields: [memberId], references: [id])
+  trainer User @relation(fields: [trainerId], references: [id])
+  @@index([branchId, memberId, createdAt])
 }

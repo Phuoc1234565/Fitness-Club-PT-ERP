@@ -1,7 +1,7 @@
 import { expect,test,type Page } from '@playwright/test';
 
 async function login(page:Page,alias:'member'|'sales') {
-  await page.goto('/');
+  await page.goto('/dang-nhap');
   await page.getByLabel('Email').fill(alias+'@club.example');
   await page.getByLabel('Mật khẩu').fill(process.env.DEMO_PASSWORD!);
   await page.getByRole('button',{name:'Đăng nhập'}).click();

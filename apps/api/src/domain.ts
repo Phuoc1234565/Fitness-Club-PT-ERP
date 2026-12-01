@@ -10,6 +10,7 @@ export function expiry(start: Date, months: number) {
   end.setUTCDate(Math.min(day, last));
   return new Date(end.getTime() - OFFSET);
 }
+export const dayPassExpiry=(start:Date)=>new Date(start.getTime()+24*60*60_000);
 export function effectiveStatus(contract: {status: string; endsAt: Date | null}, now = new Date()) {
   return contract.status === 'ACTIVE' && contract.endsAt && contract.endsAt <= now ? 'EXPIRED' : contract.status;
 }

@@ -12,6 +12,7 @@ export class ClubController {
   constructor(private club:ClubService,private visits:Visits,private schedule:Schedule,private limits:Limits) {}
   @Get('branches') branches(@Req() req:ApiRequest) { return this.club.branches(req.actor); }
   @Get('workspace') workspace(@Req() req:ApiRequest,@Query('branchId') branch:string) { return this.club.workspace(req.actor,z.uuid().parse(branch)); }
+  @Post('members') createMember(@Req() req:ApiRequest,@Body() body:unknown) { return this.club.createMember(req.actor,body); }
   @Post('plans') plan(@Req() req:ApiRequest,@Body() body:unknown) { return this.club.createPlan(req.actor,body); }
   @Post('contracts') sell(@Req() req:ApiRequest,@Body() body:unknown) { return this.club.sell(req.actor,body); }
   @Post('contracts/:id/payments') pay(@Req() req:ApiRequest,@Param('id') id:string) { return this.club.pay(req.actor,z.uuid().parse(id)); }

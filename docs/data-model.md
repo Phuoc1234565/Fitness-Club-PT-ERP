@@ -32,3 +32,21 @@ PT là User có RoleAssignment TRAINER. Gói một cơ sở dùng branchId, gói
 ## Mốc sau
 
 Mốc C bổ sung hàng chờ, yêu cầu thay đổi hợp đồng và lịch sử xử lý ngoại lệ. Mốc D bổ sung phân công PT–hội viên, số đo, giáo án, chứng từ và kỳ đối soát.
+
+
+## Bổ sung GĐ4
+
+`Plan.kind=DAY` không dùng số tháng, số buổi bằng 0. `MembershipContract.kind` được chụp khi bán; thanh toán mô phỏng kích hoạt mốc bắt đầu và mốc kết thúc sau 24 giờ trong UTC. Kiểm tra quyền sử dụng dùng khoảng nửa mở; đúng mốc kết thúc là hết hạn. `Plan.publicListing` mặc định tắt.
+
+```mermaid
+erDiagram
+  BRANCH ||--o{ TRAINER_ASSIGNMENT : scopes
+  USER ||--o{ TRAINER_ASSIGNMENT : trains
+  MEMBER_PROFILE ||--o{ TRAINER_ASSIGNMENT : assigned
+  USER ||--o{ BODY_MEASUREMENT : records
+  MEMBER_PROFILE ||--o{ BODY_MEASUREMENT : owns
+  USER ||--o{ WORKOUT_PLAN : authors
+  MEMBER_PROFILE ||--o{ WORKOUT_PLAN : follows
+```
+
+Phân công lưu lịch sử thu hồi bằng cờ enabled. Số đo dùng ngày lịch Việt Nam định dạng ISO; nhật ký thao tác không ghi giá trị số đo. Giáo án lưu danh mục bài, hiệp/lần và tải. Báo cáo cơ sở tính trực tiếp trên thanh toán mô phỏng và log check-in đã chấp nhận, không đọc bảng số đo.

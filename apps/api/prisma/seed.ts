@@ -37,9 +37,10 @@ async function seed() {
       for (const plan of [
         {name:'PT cá nhân · 10 buổi',kind:'PT' as const,sessions:10,months:3,price:3500000},
         {name:'Thẻ tập · 1 tháng',kind:'TERM' as const,sessions:0,months:1,price:650000},
-        {name:'Sinh viên',kind:'TERM' as const,sessions:0,months:1,price:200000}
+        {name:'Sinh viên',kind:'TERM' as const,sessions:0,months:1,price:200000},
+        {name:'Vé gym 1 ngày',kind:'DAY' as const,sessions:0,months:0,price:50000}
       ]) {
-        await tx.plan.upsert({where:{branchId_name:{branchId,name:plan.name}},create:{...plan,branchId,chain:false,groupAccess:true,doorAccess:true},update:{}});
+        await tx.plan.upsert({where:{branchId_name:{branchId,name:plan.name}},create:{...plan,branchId,chain:false,groupAccess:plan.kind!=='DAY',doorAccess:true,freezeAllowed:plan.kind!=='DAY',transferAllowed:plan.kind!=='DAY',publicListing:true},update:catalogOnly?{publicListing:true}:{}});
       }
       const room=await tx.room.upsert({where:{branchId_name:{branchId,name:'Studio 01'}},create:{branchId,name:'Studio 01'},update:{}});
       for (const [offset,name] of [[2,'Yoga nền tảng'],[3,'Yoga giãn cơ']] as const) {

@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 test('Đăng nhập quản lý, đổi trang bằng bàn phím và tải lại',async({page})=>{
-  await page.goto('/');
+  await page.goto('/dang-nhap');
   await page.getByLabel('Email').fill('manager@club.example');
   await page.getByLabel('Mật khẩu').fill(process.env.DEMO_PASSWORD!);
   await page.getByRole('button',{name:'Đăng nhập'}).focus();
