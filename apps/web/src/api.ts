@@ -45,3 +45,14 @@ export async function api<T>(path:string,body?:unknown):Promise<T> {
   }
   return read<T>(r);
 }
+
+export const currentAccess=()=>access;
+export async function downloadFile(path:string,body:unknown,filename:string){
+  const initial=access;
+  let r=await request(path,body);
+  if(r.status===401 && ((initial!==access && access)||await refresh()))r=await request(path,body);
+  if(!r.ok){await read(r);return}
+  const url=URL.createObjectURL(await r.blob());
+  const link=document.createElement('a');link.href=url;link.download=filename;link.click();
+  window.setTimeout(()=>URL.revokeObjectURL(url),2000);
+}

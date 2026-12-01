@@ -6,6 +6,7 @@ import { localTime } from '../src/domain';
 
 async function seed() {
   const catalogOnly=process.argv.includes('--catalog-only');
+  const addGymCoach=process.argv.includes('--demo-gym-coach');
   const password = process.env.DEMO_PASSWORD;
   if (!demo() || !password || password.length<10) throw new Error('Seed yêu cầu dev/test, DEMO_MODE=true và DEMO_PASSWORD ít nhất 10 ký tự.');
   const db=new Database();
@@ -18,11 +19,11 @@ async function seed() {
       const branchId=main.id;
       const accounts:[string,string,Role][]=[
         ['admin','An Nguyễn','SUPER_ADMIN'],['manager','Minh Trần','BRANCH_MANAGER'],['sales','Linh Lê','SALES'],
-        ['trainer','Khánh Phạm','TRAINER'],['member','Mai Nguyễn','MEMBER'],['member2','Huy Lâm','MEMBER']
+        ['trainer','Khánh Phạm','TRAINER'],['gymcoach','Quân Võ · PT Gym','TRAINER'],['member','Mai Nguyễn','MEMBER'],['member2','Huy Lâm','MEMBER']
       ];
-      for (const [alias,name,role] of (catalogOnly?[]:accounts)) {
+      for (const [alias,name,role] of (catalogOnly?(addGymCoach?accounts.filter(a=>a[0]==='gymcoach'):[]):accounts)) {
         const email=alias+'@club.example';
-        const user=await tx.user.upsert({where:{email},create:{email,name,passwordHash},update:{passwordHash}});
+        const user=await tx.user.upsert({where:{email},create:{email,name,passwordHash},update:catalogOnly?{}:{passwordHash}});
         await tx.roleAssignment.upsert({where:{userId_branchId_role:{userId:user.id,branchId,role}},create:{userId:user.id,branchId,role},update:{}});
         if (role==='MEMBER') {
           const photoPath=alias==='member'?'/demo/mai.jpg':'/demo/huy.jpg';
@@ -30,8 +31,9 @@ async function seed() {
         }
       }
       const {id:trainerId}=await tx.user.findUniqueOrThrow({where:{email:'trainer@club.example'}});
-      for (let weekday=0;weekday<7;weekday++) {
-        const key={branchId,trainerId,weekday,fromMinute:360};
+      const gymCoach=await tx.user.findUnique({where:{email:'gymcoach@club.example'},select:{id:true,roles:{where:{branchId,role:'TRAINER'},select:{id:true}}}});
+      for (const coachId of [trainerId,...(gymCoach?.roles.length?[gymCoach.id]:[])]) for (let weekday=0;weekday<7;weekday++) {
+        const key={branchId,trainerId:coachId,weekday,fromMinute:360};
         await tx.trainerAvailability.upsert({where:{trainerId_branchId_weekday_fromMinute:key},create:{...key,toMinute:1320},update:{}});
       }
       for (const plan of [
@@ -57,4 +59,4 @@ async function seed() {
     },{timeout:30000});
   } finally { await db.$disconnect(); }
 }
-seed().then(()=>console.log(process.argv.includes('--catalog-only')?'Đã bổ sung danh mục và lớp mẫu, không đổi tài khoản.':'Đã chuẩn bị hai cơ sở và tài khoản demo.')).catch(e=>{console.error(e.message);process.exitCode=1;});
+seed().then(()=>console.log(process.argv.includes('--demo-gym-coach')?'Đã bổ sung PT Gym demo, không đổi mật khẩu tài khoản cũ.':process.argv.includes('--catalog-only')?'Đã bổ sung danh mục và lớp mẫu, không đổi tài khoản.':'Đã chuẩn bị hai cơ sở và tài khoản demo.')).catch(e=>{console.error(e.message);process.exitCode=1;});

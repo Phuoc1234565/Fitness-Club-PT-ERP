@@ -210,6 +210,8 @@ model ContractChange {
 }
 
 model Payment {
+  refund PaymentRefund?
+  commissions SaleCommission[]
   id String @id @default(uuid())
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
@@ -427,4 +429,57 @@ model WorkoutPlan {
   member MemberProfile @relation(fields: [memberId], references: [id])
   trainer User @relation(fields: [trainerId], references: [id])
   @@index([branchId, memberId, createdAt])
+}
+
+enum SettlementState {
+  DRAFT
+  APPROVED
+  PAID
+}
+
+model PaymentRefund {
+  paymentId String @id
+  amount Int
+  actorId String
+  reason String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  payment Payment @relation(fields: [paymentId], references: [id])
+}
+
+model SaleCommission {
+  id String @id @default(uuid())
+  paymentId String
+  branchId String
+  salespersonId String
+  adjustment Boolean @default(false)
+  gross Int
+  amount Int
+  rule String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  payment Payment @relation(fields: [paymentId], references: [id])
+  @@unique([paymentId, adjustment])
+  @@index([branchId, salespersonId, createdAt])
+}
+
+model SettlementPeriod {
+  id String @id @default(uuid())
+  branchId String
+  month String
+  status SettlementState @default(DRAFT)
+  lines Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@unique([branchId, month])
+}
+
+model Notification {
+  id String @id @default(uuid())
+  userId String
+  eventKey String
+  title String
+  body String
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  readAt DateTime? @db.Timestamptz(3)
+  @@unique([userId, eventKey])
+  @@index([userId, createdAt])
 }

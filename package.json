@@ -39,5 +39,8 @@
   "dependencies": {
     "dotenv": "^17.2.0",
     "pg": "^8.16.0"
+  },
+  "overrides": {
+    "effect": "3.22.5"
   }
 }

@@ -94,11 +94,11 @@ export class Schedule {
       if (!b || b.memberId!==memberId) return missing();
       if (b.status==='COMPLETED') return b;
       if (b.status!=='AWAITING_MEMBER_CONFIRMATION') return conflict('PT_STATE','Huấn luyện viên cần đánh dấu đã dạy trước.');
-      await lock(tx,'contract:'+b.contractId);
+      await lock(tx,'contract:'+b.contractId,'finance:'+b.branchId);
       const changed=await tx.membershipContract.updateMany({where:{id:b.contractId,remaining:{gt:0}},data:{remaining:{decrement:1}}});
       if (!changed.count) return conflict('NO_SESSIONS','Hợp đồng đã hết buổi.');
       await tx.sessionLedger.create({data:{bookingId:id,contractId:b.contractId,delta:-1}});
-      await tx.commissionEntry.create({data:{bookingId:id,trainerId:b.trainerId,amount:trainerFee(b.rate)}});
+      await tx.commissionEntry.create({data:{bookingId:id,trainerId:b.trainerId,amount:trainerFee(b.rate),createdAt:new Date()}});
       await audit(tx,actor,b.branchId,'PT_CONFIRMED',id);
       return tx.ptBooking.update({where:{id},data:{status:'COMPLETED'}});
     });

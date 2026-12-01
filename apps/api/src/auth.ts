@@ -27,16 +27,21 @@ export class Limits {
     if (++entry.count > max) fail(429,'RATE_LIMIT','Bạn thao tác quá nhanh. Vui lòng thử lại sau.');
   }
 }
+export async function actorForAccess(db:Database,bearer:unknown){
+  if(typeof bearer!=='string'|| !/^[A-Za-z0-9_-]{43}$/.test(bearer))return null;
+  const row=await db.refreshSession.findUnique({where:{accessDigest:digest(bearer)},include:{user:{select:selectActor}}});
+  if(!row||row.revoked||row.usedAt||!row.user.enabled||row.createdAt.getTime()+15*60000<=Date.now()||row.expiresAt.getTime()<=Date.now())return null;
+  return row.user;
+}
 @Injectable()
 export class SessionGuard implements CanActivate {
   constructor(private db: Database) {}
   async canActivate(ctx:ExecutionContext) {
     const req = ctx.switchToHttp().getRequest<ApiRequest>();
     const bearer = req.headers.authorization?.match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
-    if (!bearer) return unauthorized();
-    const row = await this.db.refreshSession.findUnique({where:{accessDigest:digest(bearer)},include:{user:{select:selectActor}}});
-    if (!row || row.revoked || row.usedAt || !row.user.enabled || row.createdAt.getTime()+15*60000 <= Date.now() || row.expiresAt.getTime() <= Date.now()) return unauthorized();
-    req.actor = row.user;
+    const actor=await actorForAccess(this.db,bearer);
+    if(!actor)return unauthorized();
+    req.actor=actor;
     return true;
   }
 }

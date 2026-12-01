@@ -2,7 +2,7 @@ import { lazy,Suspense,useEffect,useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter,NavLink,Navigate,Route,Routes,useLocation } from 'react-router-dom';
 import { QueryClient,QueryClientProvider,useQuery,useQueryClient } from '@tanstack/react-query';
-import { Building2, CalendarDays, CircleUserRound, ClipboardList, LayoutDashboard, LogOut, MapPin, QrCode, ScanLine, UsersRound, Wallet, RefreshCw, Layers, Activity, BarChart3 } from 'lucide-react';
+import { Building2, CalendarDays, CircleUserRound, ClipboardList, LayoutDashboard, LogOut, MapPin, QrCode, ScanLine, UsersRound, Wallet, RefreshCw, Layers, Activity, BarChart3, Bell } from 'lucide-react';
 import { api, currency, date, labels, logout, restore, type Actor,type Named,type Workspace } from './api';
 import { Brand, Button, Empty, Panel, State } from './ui';
 import { AddMember,Contracts,Training,Classes } from './operations';
@@ -11,6 +11,9 @@ import { MemberHome,MemberPortal } from './member-portal';
 const PublicHome=lazy(()=>import('./public-home'));
 const SignIn=lazy(()=>import('./access').then(m=>({default:m.SignIn})));
 const BranchReport=lazy(()=>import('./branch-report'));
+const Finance=lazy(()=>import('./finance'));
+const Inbox=lazy(()=>import('./inbox'));
+const LiveCounter=lazy(()=>import('./live-counter'));
 const TrainingProgress=lazy(()=>import('./progress'));
 const WeeklyCalendar=lazy(()=>import('./calendar'));
 const Changes=lazy(()=>import('./changes').then(m=>({default:m.Changes})));
@@ -35,6 +38,7 @@ function Club({actor,signOut}:{actor:Actor;signOut:()=>void}) {
   const roles=actor.roles.filter(r=>r.branchId===branchId || r.role==='SUPER_ADMIN').map(r=>r.role);
   const team=roles.some(r=>['SALES','SUPER_ADMIN','BRANCH_MANAGER'].includes(r));
   const coach=roles.includes('TRAINER'), manager=roles.some(r=>['SUPER_ADMIN','BRANCH_MANAGER'].includes(r));
+  const isMember=!!actor.profile && !team && !coach;
   const items=[{path:'/tong-quan',name:'Tổng quan',icon:LayoutDashboard},...(team?[{path:'/hoi-vien',name:'Hội viên',icon:UsersRound}]:[]),
     ...(team || actor.profile?[{path:'/hop-dong',name:team?'Hợp đồng':'Gói của tôi',icon:ClipboardList}]:[]),
     ...(team?[{path:'/check-in',name:'Quầy check-in',icon:ScanLine}]:[]),
@@ -43,10 +47,11 @@ function Club({actor,signOut}:{actor:Actor;signOut:()=>void}) {
     {path:'/lich-tuan',name:'Lịch tuần',icon:CalendarDays},
     ...(actor.profile || manager?[{path:'/yeu-cau-goi',name:'Yêu cầu gói tập',icon:ClipboardList}]:[]),
     ...(actor.profile || manager || coach?[{path:'/tien-do',name:manager?'Phân công PT':coach?'Hồ sơ tập luyện':'Tiến độ',icon:Activity}]:[]),
-    ...(manager?[{path:'/bao-cao',name:'Báo cáo chi nhánh',icon:BarChart3}]:[]),
+    ...(manager?[{path:'/bao-cao',name:'Báo cáo chi nhánh',icon:BarChart3},{path:'/doi-soat',name:'Đối soát',icon:Wallet}]:[]),
+    ...(isMember?[{path:'/thong-bao',name:'Thông báo',icon:Bell}]:[]),
     ...(manager || coach?[{path:'/tien-cong',name:'Tiền công PT',icon:Wallet}]:[])];
   const data=workspace.data;
-  const isMember=!!actor.profile && !team && !coach;
+
   const screens:Record<string,React.ReactNode>=data?{
     '/tong-quan':<>{actor.profile && <div className="quick"><Button asChild><NavLink to="/qr"><QrCode size={18}/>Mở QR vào cửa</NavLink></Button><Button variant="secondary" asChild><NavLink to="/lich-pt"><CalendarDays size={18}/>Đặt lịch tập</NavLink></Button></div>}<Overview data={data} team={team} coach={coach}/></>,
     '/hoi-vien':<><AddMember key={branchId} branchId={branchId} refresh={workspace.refetch}/><Panel title="Danh sách hội viên">{data.members.map(m=><div className="row" key={m.id}><b>{m.user.name}</b></div>)}{!data.members.length && <Empty>Chưa có hội viên.</Empty>}</Panel></>,
@@ -56,9 +61,11 @@ function Club({actor,signOut}:{actor:Actor;signOut:()=>void}) {
     '/yeu-cau-goi':<Changes key={branchId} {...{data,actor,branchId,refresh:workspace.refetch}}/>,
     '/lop-nhom':<><div className="quick"><Button asChild variant="secondary"><NavLink to="/lich-tuan">Mở lịch tuần và hàng chờ</NavLink></Button></div><Classes key={branchId} {...{data,actor,branchId,refresh:workspace.refetch}}/></>,
     '/qr':<MemberQR demo={actor.demo}/>,
-    '/check-in':<><Scanner key={branchId} branchId={branchId} demo={actor.demo} refresh={()=>void workspace.refetch()}/><Panel title="Lượt vào cửa gần đây">{data.recentVisits.map(v=><div className="row" key={v.id}><b>{v.member.user.name}</b><span>{date(v.createdAt)}</span></div>)}{!data.recentVisits.length && <Empty>Chưa ghi nhận lượt vào cửa.</Empty>}</Panel></>,
+    '/check-in':<><LiveCounter branchId={branchId} onChange={workspace.refetch}/><Scanner key={branchId} branchId={branchId} demo={actor.demo} refresh={()=>void workspace.refetch()}/><Panel title="Lượt vào cửa gần đây">{data.recentVisits.map(v=><div className="row" key={v.id}><b>{v.member.user.name}</b><span>{date(v.createdAt)}</span></div>)}{!data.recentVisits.length && <Empty>Chưa ghi nhận lượt vào cửa.</Empty>}</Panel></>,
     '/tien-do':<TrainingProgress key={branchId} actor={actor} branchId={branchId} mode={manager?'manager':coach?'trainer':'member'}/>,
     '/bao-cao':<BranchReport key={branchId} branchId={branchId}/>,
+    '/doi-soat':<Finance key={branchId} branchId={branchId}/>,
+    '/thong-bao':<Inbox/>,
     '/tien-cong':<Panel title="Khoản công đã ghi nhận">{data.commissions.map(c=><div className="row" key={c.id}><div><b>{c.trainer.name}</b><p>{date(c.createdAt)}</p></div><strong>{currency(c.amount)}</strong></div>)}{!data.commissions.length && <Empty>Chưa phát sinh tiền công.</Empty>}</Panel>
   }:{};
   if(isMember) return <MemberPortal name={actor.name} items={items} branches={branches.data || []} branchId={branchId} chooseBranch={select} refresh={data?()=>void workspace.refetch():undefined} busy={workspace.isFetching} signOut={()=>{void logout().then(signOut).catch((e:Error)=>setError(e.message))}}>

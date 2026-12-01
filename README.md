@@ -36,14 +36,18 @@ Migration GĐ3 bổ sung lịch, hàng chờ và yêu cầu bảo lưu/chuyển 
 
 Nếu bản demo chưa có gói Sinh viên hoặc lớp Yoga tương lai, chạy `npm.cmd run db:seed -- --catalog-only` để bổ sung danh mục và lịch mẫu, không thay đổi tài khoản/hợp đồng.
 
-## Nâng cấp từ GĐ3: trang chủ và vé ngày
+## Nâng cấp từ GĐ3: hoàn thiện GĐ4
 
 - Trang công khai: `/` · Đăng nhập: `/dang-nhap` · Tổng quan riêng sau khi đăng nhập: `/tong-quan`.
-- Chạy `npm.cmd run db:generate` rồi `npm.cmd run db:migrate`. Không reset database hiện có. Với bản demo đang chạy, `npm.cmd run db:seed -- --catalog-only` bổ sung và bật hiển thị các gói mẫu mà không đổi tài khoản hay hợp đồng.
+- Dừng phiên dev cũ rồi chạy `npm.cmd ci`, `npm.cmd run db:generate`, `npm.cmd run db:migrate` và `npm.cmd run dev`. Không reset hoặc chạy full seed với database hiện có. Nếu cần gói/lớp mẫu và PT Gym demo, dùng `npm.cmd run db:seed -- --catalog-only --demo-gym-coach`; không đổi mật khẩu hay hợp đồng cũ.
 - Vé gym 1 ngày có giá demo 50.000đ, hiệu lực đúng 24 giờ kể từ lúc thu tiền mô phỏng, chỉ tự tập tại chi nhánh bán. Không có quyền lớp nhóm/PT, không bảo lưu hay chuyển nhượng.
 - Chỉ các gói được chọn **Hiện trên bảng giá công khai** mới xuất hiện cho khách. Hình phòng gym là minh họa; địa chỉ và giờ thật chưa được cấu hình.
 - Quản lý phân công PT nhưng không có quyền đọc InBody. PT được phân công có thể nhập số đo và tạo giáo án; hội viên đọc hồ sơ của chính mình. Dùng dữ liệu mẫu khi demo.
-- Báo cáo chi nhánh thống kê gói, lượt vào và số tiền đã thu mô phỏng; tải CSV theo bộ lọc. Không bao gồm dữ liệu InBody.
+- Báo cáo chi nhánh thống kê gói, lượt vào, thu/hoàn/thu ròng và tỷ lệ gia hạn. Tải CSV, Excel hoặc PDF cùng bộ lọc, không có InBody. Hội viên và nhân viên đủ quyền tải PDF thông tin hợp đồng ở **Gói tập** hoặc **Hợp đồng**.
+- Lễ tân thu mô phỏng sinh hoa hồng lũy tiến: 3% của 10 triệu VND đầu theo tháng và chi nhánh, 5% của phần vượt, làm tròn xuống theo giao dịch. Chỉ ghi với giao dịch mới, không hồi tố. PT vẫn ghi tiền công sau xác nhận hai bên. Quản lý vào **Đối soát** để lập kỳ tháng đã kết thúc, duyệt và ghi chi trả; thao tác không chuyển tiền. Hoàn tiền toàn bộ gói demo chưa dùng trong 24 giờ tạo bút toán âm theo đúng hoa hồng gốc; không xóa giao dịch.
+- **Thông báo** gửi nội bộ cho hội viên khi lịch PT hoặc lớp đã đặt còn tối đa 60 phút. PostgreSQL giữ dữ liệu chống gửi lặp; Socket.IO báo thay đổi ở hộp tin và màn quầy, sau đó trình duyệt tải lại dữ liệu qua API. Không gửi email.
+- Không cần Redis để chạy demo. Nếu có Redis 6.2+ riêng cho môi trường này, thêm `REDIS_URL=redis://127.0.0.1:6379/0` vào `.env` để chạy BullMQ; không chia sẻ Redis DB giữa môi trường. Khi không cấu hình hoặc Redis lỗi, tác vụ kiểm tra qua PostgreSQL mỗi 30 giây. Socket.IO hiện chạy một instance; deploy sau này cần reverse proxy chuyển cả WebSocket `/api/socket.io` cùng origin.
+- Chưa tích hợp thanh toán thật. Chỉ dùng dữ liệu giả khi demo; chưa dùng hồ sơ InBody thật.
 
 
 ## Tài khoản giả
@@ -55,7 +59,7 @@ Tất cả dùng mật khẩu demo tự đặt trong `.env`. Seed lại cập nh
 | Quản trị toàn chuỗi | admin@club.example |
 | Quản lý cơ sở | manager@club.example |
 | Sales / lễ tân | sales@club.example |
-| Huấn luyện viên | trainer@club.example |
+| Huấn luyện viên / PT Gym mẫu | trainer@club.example / gymcoach@club.example |
 | Hội viên Mai / Huy | member@club.example / member2@club.example |
 
 ## Kiến trúc
@@ -82,9 +86,7 @@ npm.cmd run build
 
 ## Demo mốc B
 
-### Nâng cấp từ GĐ2 lên GĐ3
-
-Dừng máy chủ dev, chạy lần lượt `npm.cmd ci`, `npm.cmd run db:generate`, `npm.cmd run db:migrate`, `npm.cmd run db:seed` rồi `npm.cmd run dev`. Giữ cấu hình trong `.env` của workspace. Hai migration mới bổ sung trạng thái đặt lớp, hàng chờ và yêu cầu thay đổi hợp đồng. Seed bổ sung gói Sinh viên 200.000 ₫/tháng và lớp thứ hai để thử đổi lịch.
+### Lịch tuần và thao tác gói tập
 
 Mở **Lịch tuần** để xử lý lịch hoặc **Yêu cầu gói tập** để bảo lưu và chuyển nhượng. Xem phần GĐ3 trong [kịch bản demo](docs/demo-script.md).
 

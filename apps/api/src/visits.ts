@@ -5,10 +5,11 @@ import { Database, lock } from './db';
 import { digest } from './auth';
 import { Actor, conflict, member, requireRoles, staff } from './http';
 import { validAccess } from './club';
+import { Reminders } from './notifications';
 
 @Injectable()
 export class Visits {
-  constructor(private db:Database) {}
+  constructor(private db:Database,private reminders:Reminders) {}
   async issue(actor:Actor) {
     const memberId=member(actor).id;
     return this.db.$transaction(async tx=>{
@@ -43,6 +44,7 @@ export class Visits {
       const messages:Record<string,string>={USED_QR:'Mã đã dùng.',EXPIRED_QR:'Mã đã hết hạn.',NO_ACCESS:'Gói tập không có quyền vào cửa tại cơ sở này.'};
       return conflict(result.reason,messages[result.reason] || 'Mã QR không hợp lệ.');
     }
+    this.reminders.counterChanged(branchId);
     return result;
   }
 }

@@ -33,13 +33,15 @@ Mốc C tiếp theo gồm hàng chờ FIFO, lịch tuần, xử lý ngoại lệ
 
 Đã có lịch tuần, hàng chờ có giữ suất 10 phút, đổi/hủy lịch, ghi nhận vắng mặt, duyệt bảo lưu và chuyển nhượng. Cổng hội viên tách khỏi bố cục nhân viên. Mốc này ở commit `b3fe17e` (nhánh main).
 
-## GĐ4 · Trang khách, vé ngày, tiến độ và báo cáo cơ bản
+## GĐ4 · Trang khách, vé ngày, tiến độ và vận hành
 
 - Khách xem danh mục không cần đăng nhập; chỉ gói được công bố mới trả ra từ API. Có lựa chọn gói tại quầy, chưa có quy trình thanh toán thật. Chi nhánh và giá hiện là bản demo; giờ, địa chỉ và ảnh thật chưa cung cấp.
 - Lễ tân có thể tạo hội viên và bán vé. Vé ngày giới hạn 24 giờ từ lúc thu tiền mô phỏng và chỉ tự tập tại cơ sở bán; kiểm tra bằng quyền hợp đồng ở API, không chỉ dựa vào chữ trên website.
 - Hai migration mới: `202612020004_public_catalog_day_pass` và `202612020005_member_progress`. Đã áp lên cơ sở dữ liệu local mà không reset.
 - Hội viên xem lịch sử chỉ số, biểu đồ cân nặng và giáo án riêng; PT truy cập sau khi quản lý phân công. Quản lý chỉ phân công, không đọc số đo. Chỉ dùng dữ liệu giả cho demo; cần đánh giá quyền riêng tư, mã hóa và lưu trữ trước khi dùng dữ liệu thật.
-- Báo cáo cơ sở có bộ lọc ngày Việt Nam và xuất CSV tổng hợp. Chưa triển khai đối soát theo kỳ, quy tắc hoa hồng Sales, hoàn tiền, PDF hợp đồng, xuất XLSX/PDF, nhắc lịch và tích hợp Redis/BullMQ, Socket.IO hoặc thanh toán thật.
+- Báo cáo bổ sung hoàn tiền, thu ròng và tỷ lệ gia hạn theo nhóm gói đã hết hạn ít nhất 30 ngày. Xuất CSV/XLSX/PDF và PDF thông tin hợp đồng có phân quyền.
+- Đối soát tháng cho Sales và PT, ghi dấu chính sách, bút toán hoàn tiền đối ứng và nhật ký duyệt/ghi chi trả. Giao dịch mô phỏng, không dùng cổng thanh toán thật.
+- Hộp thông báo hội viên, nhắc lớp/PT tối đa 1 giờ trước giờ tập, Socket.IO báo thay đổi cho chính hội viên hoặc quầy cùng chi nhánh. BullMQ là tùy chọn với Redis; mặc định chạy được bằng PostgreSQL.
 - Hướng dẫn thử: [kịch bản demo](demo-script.md).
 
 

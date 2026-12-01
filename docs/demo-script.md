@@ -33,3 +33,10 @@ Cổng hội viên có bố cục riêng: mở QR từ Trang chủ, xem gói và
 2. Lễ tân đăng nhập tại `/dang-nhap`. Khách mới: vào **Hội viên → Tạo hội viên** ở quầy. Sau đó vào **Hợp đồng**, chọn hội viên và **Vé gym 1 ngày**, lập hợp đồng rồi nhấn **Thu tiền mô phỏng**. Hội viên mở **QR của tôi**. Quầy đúng chi nhánh kiểm tra được trong 24 giờ; ca quá hạn và sai chi nhánh được kiểm thử trên database test riêng.
 3. Quản lý vào **Phân công PT** và gán Khánh cho Mai. PT mở **Hồ sơ tập luyện**, nhập một số đo giả và tạo giáo án. Mai mở **Tiến độ** để kiểm tra; tài khoản Sales, quản lý và hội viên khác không xem số đo của Mai.
 4. Quản lý mở **Báo cáo chi nhánh**, chọn khoảng ngày bao gồm giao dịch ở bước 2 rồi tải CSV. Khoản thu hiển thị là mô phỏng, không phải tiền giao dịch thật.
+
+## GĐ4 · Đối soát, báo cáo và nhắc lịch
+
+1. Dùng Sales lập một vé hoặc gói thời hạn mới và thu mô phỏng. Hội viên đã mua có thể vào **Gói của tôi** để tải hợp đồng PDF.
+2. Vào quản lý, chọn **Báo cáo chi nhánh**, lọc ngày rồi tải Excel hoặc PDF. Với gói chưa dùng và thu dưới 24 giờ, ghi lý do hoàn trong **Hợp đồng**, sau đó xem thu, hoàn và thu ròng. Không có chuyển tiền thật.
+3. Vào **Đối soát**, chọn một tháng đã kết thúc, lập kỳ, duyệt rồi ghi nhận đã chi. Kỳ demo có thể rỗng nếu tất cả giao dịch nằm ở tháng hiện tại. Giao dịch cũ trước bản GĐ4 không được truy tính hoa hồng Sales.
+4. Đặt một buổi PT hoặc lớp sắp bắt đầu trong vòng một giờ. Hội viên mở **Thông báo**; bộ xử lý cập nhật trong khoảng 30 giây. Quét QR ở một màn quầy để thấy danh sách lượt vào cập nhật ở màn quầy khác cùng chi nhánh.

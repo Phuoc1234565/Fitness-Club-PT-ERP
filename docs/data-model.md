@@ -50,3 +50,10 @@ erDiagram
 ```
 
 Phân công lưu lịch sử thu hồi bằng cờ enabled. Số đo dùng ngày lịch Việt Nam định dạng ISO; nhật ký thao tác không ghi giá trị số đo. Giáo án lưu danh mục bài, hiệp/lần và tải. Báo cáo cơ sở tính trực tiếp trên thanh toán mô phỏng và log check-in đã chấp nhận, không đọc bảng số đo.
+
+## Kế toán và thông báo GĐ4
+
+- Payment giữ nguyên bản ghi thu; PaymentRefund khóa theo paymentId, ghi hoàn toàn bộ một lần.
+- SaleCommission lưu bút toán gốc và bút toán âm khi hoàn; unique theo (paymentId, adjustment). CommissionEntry tiếp tục giữ một dòng tiền công mỗi buổi PT hoàn tất.
+- SettlementPeriod khóa theo (branchId, month), giữ snapshot từng người theo loại Sales/PT và trạng thái DRAFT → APPROVED → PAID. AuditLog ghi từng lần đổi trạng thái.
+- Notification khóa theo (userId, eventKey), dùng lại khi bộ nhắc chạy lại. Khi đổi giờ hợp lệ, lịch mới được nhắc theo khóa mang giờ bắt đầu mới.
