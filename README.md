@@ -56,4 +56,14 @@ npm.cmd run test:e2e
 npm.cmd run build
 ```
 
-Xem [tiến độ](docs/progress.md) cho phạm vi từng mốc.
+## Demo mốc B
+
+Lễ tân lập hợp đồng và thu tiền mô phỏng, hội viên lấy QR và đặt PT, huấn luyện viên đánh dấu đã dạy, hội viên xác nhận để số dư từ 10 xuống 9. Màn hình tiền công hiển thị một khoản cho buổi vừa hoàn tất. Quầy có thể quét webcam qua localhost hoặc dùng token thử trong demo. Ảnh của Mai và Huy là chân dung giả lập.
+
+[Kịch bản demo và ảnh chụp](docs/demo-script.md) · [Quy tắc nghiệp vụ](docs/domain-rules.md) · [Sơ đồ dữ liệu](docs/data-model.md) · [Tiến độ](docs/progress.md)
+
+Nếu dùng cụm portable đã tạo trong **workspace này**, sau khi khởi động lại Windows có thể bật lại cụm bằng lệnh sau rồi chạy `npm.cmd run dev`. Các bản clone mới dùng PostgreSQL đã cấu hình ở phần đầu.
+
+```powershell
+& ./.local/pg-portable/package/native/bin/pg_ctl.exe start -D .local/mvp-db/data -l .local/mvp-db/server.log -o '-h 127.0.0.1 -p 55433' -w
+```

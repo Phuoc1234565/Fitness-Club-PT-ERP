@@ -23,7 +23,10 @@ async function seed() {
         const email=alias+'@club.example';
         const user=await tx.user.upsert({where:{email},create:{email,name,passwordHash},update:{passwordHash}});
         await tx.roleAssignment.upsert({where:{userId_branchId_role:{userId:user.id,branchId,role}},create:{userId:user.id,branchId,role},update:{}});
-        if (role==='MEMBER') await tx.memberProfile.upsert({where:{userId:user.id},create:{userId:user.id,branchId},update:{}});
+        if (role==='MEMBER') {
+          const photoPath=alias==='member'?'/demo/mai.jpg':'/demo/huy.jpg';
+          await tx.memberProfile.upsert({where:{userId:user.id},create:{userId:user.id,branchId,photoPath},update:{photoPath}});
+        }
       }
       const {id:trainerId}=await tx.user.findUniqueOrThrow({where:{email:'trainer@club.example'}});
       for (let weekday=0;weekday<7;weekday++) {

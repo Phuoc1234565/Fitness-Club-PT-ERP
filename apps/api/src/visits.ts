@@ -37,7 +37,7 @@ export class Visits {
       const accepted=reason==='ACCEPTED' && !!row;
       if (accepted) await tx.checkInToken.update({where:{id:row.id},data:{usedAt:now}});
       await tx.checkInLog.create({data:{actorId:actor.id,branchId,memberId:accepted ? row.memberId : null,accepted,reason}});
-      return {accepted,reason,name:accepted ? row.member.user.name : undefined};
+      return {accepted,reason,name:accepted ? row.member.user.name : undefined,photoPath:accepted ? row.member.photoPath : undefined};
     });
     if (!result.accepted) {
       const messages:Record<string,string>={USED_QR:'Mã đã dùng.',EXPIRED_QR:'Mã đã hết hạn.',NO_ACCESS:'Gói tập không có quyền vào cửa tại cơ sở này.'};

@@ -5,7 +5,10 @@ import { connectionString } from './config';
 
 @Injectable()
 export class Database extends PrismaClient implements OnModuleDestroy {
-  constructor() { super({ adapter: new PrismaPg({ connectionString: connectionString() }) }); }
+  constructor() {
+    // Keep Prisma timestamp serialization independent of the PostgreSQL server's local zone.
+    super({ adapter: new PrismaPg({ connectionString: connectionString(), options: '-c timezone=UTC' }) });
+  }
   async onModuleDestroy() { await this.$disconnect(); }
 }
 export type Tx = Prisma.TransactionClient;
