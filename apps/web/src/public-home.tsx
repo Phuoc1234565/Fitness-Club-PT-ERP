@@ -46,7 +46,8 @@ export default function PublicHome(){
         <div className="nc-hero-copy"><p className="nc-kicker"><span/> NHỊP CLUB / GYM & HUẤN LUYỆN</p>
         <h1>Tập theo nhịp<br/> <em>của bạn.</em></h1>
         <p>Thử một ngày, tập đều mỗi tháng, hoặc đi cùng PT. Bạn chọn cách tập, Nhịp Club giúp bạn bắt đầu.</p>
-        <a className="nc-button" href="#goi-tap">Xem gói tập <ArrowDown size={18} aria-hidden="true"/></a></div>
+        <div className="nc-hero-links"><Link className="nc-button" to="/demo">Xem demo <ArrowRight size={18} aria-hidden="true"/></Link>
+        <a href="#goi-tap">Xem gói tập <ArrowDown size={16} aria-hidden="true"/></a></div></div>
         <figure className="nc-hero-art"><img src="/gym-floor.svg" width="900" height="580" alt="Minh họa phòng gym với giàn squat, bánh tạ và ghế tập"/><figcaption><span>01</span> Không gian tập minh họa</figcaption></figure>
       </div></section>
       <div className="nc-services nc-wrap">{categories.map(({id,eyebrow,name,copy,icon:Icon})=><article key={id}><Icon size={25} aria-hidden="true"/><div><p className="nc-overline">{eyebrow}</p><h2>{name}</h2><p>{copy}</p></div></article>)}</div>

@@ -2,6 +2,12 @@
 
 Ứng dụng tiếng Việt cho lễ tân, quản lý, PT và hội viên. Dữ liệu được lưu trong PostgreSQL. Thời gian hiển thị theo Việt Nam và tiền dùng số nguyên VND.
 
+## GĐ7 · Hai lối trải nghiệm
+
+Từ trang chủ, chọn **Xem demo** để theo một buổi tập qua năm bước tại `/demo`. Có thể chia sẻ đường dẫn đến từng bước, ví dụ `/demo/tien-cong`. Trang này dùng dữ liệu minh họa công khai ngay trong trình duyệt.
+
+Người có lời mời đăng nhập tại `/dang-nhap` để dùng QR ngắn hạn, ghi nhận buổi đã dạy và đối chiếu tiền công trên PostgreSQL riêng. Hợp đồng trải nghiệm được dựng sẵn. Người vận hành cấp mật khẩu riêng cho từng tài khoản. [Kịch bản trải nghiệm](docs/demo-script.md) · [Chuẩn bị bản phát hành GĐ7](docs/release-gd7.md)
+
 ## Trải nghiệm demo GĐ6
 
 Trong năm phút, bạn có thể dùng QR vào cửa bằng vé gym, xác nhận một buổi PT để thấy số dư từ 10 còn 9, nhận suất Yoga từ hàng chờ và đối soát khoản thu tháng trước. Bắt đầu với [runbook Windows cho database demo mới](docs/portfolio-windows.md), sau đó mở [kịch bản theo vai trò](docs/demo-script.md). Dữ liệu, số đo và giao dịch đều là giả lập.

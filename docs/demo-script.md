@@ -1,5 +1,22 @@
 # Demo Nhịp Club trong 5 phút
 
+## GĐ7 · Khách xem và người được mời
+
+**Khách portfolio.** Chọn **Xem demo** hoặc mở `/demo`, dùng **Bước tiếp theo** hoặc chọn một bước trong thanh điều hướng. Từ màn hình đầu có thể thấy gói 10 buổi. Quầy ghi nhận lượt vào, PT đánh dấu đã dạy, hội viên xác nhận còn 9 buổi và quản lý thấy một khoản công 150.000 ₫. Tải lại đường dẫn của bước đang xem để tiếp tục tại đó. Nhãn **Dữ liệu mẫu · Không ghi vào hệ thống** áp dụng cho toàn bộ hành trình công khai.
+
+**Người có lời mời.** Sau khi người vận hành cấp tài khoản trên bản thử, dùng các hồ sơ trình duyệt riêng tại `/dang-nhap`. Tên đăng nhập gồm bí danh trong bảng bên dưới và hậu tố `@invite.example`. Hợp đồng được chuẩn bị trước để thử quyền vào cửa và lịch, chưa phát sinh khoản thu.
+
+| Phiên | Thao tác | Đối chiếu |
+| --- | --- | --- |
+| `member` (Vy) | Mở **Gói của tôi**, sau đó **Mã QR**. | Có gói 10 buổi và một lịch PT đã qua giờ kết thúc. |
+| `desk` | Vào **Quầy check-in**, cho phép camera và quét QR của Vy. | Quầy hiện tên, gói vẫn còn 10/10 sau khi tải lại. |
+| `trainer` | Mở **Lịch PT**, chọn **Đánh dấu đã dạy** ở buổi đã kết thúc. | Buổi chuyển sang chờ hội viên xác nhận. |
+| `member` | Tải lại **Lịch PT**, nhấn **Xác nhận đã tập**. | Số dư còn 9/10 sau khi tải lại. |
+| `manager` | Mở **Tiền công PT** tại cơ sở trải nghiệm. | Có đúng một khoản 150.000 ₫. Đối soát tháng dùng kỳ đã kết thúc. |
+| `guest` (Minh) và `member` | Minh có thẻ gym tháng. Mở **Lịch tuần** ở tuần có Yoga trải nghiệm, tham gia hàng chờ. Vy hủy chỗ rồi Minh nhận suất trong 10 phút. | Lớp có một chỗ. Khi ca đã qua, người vận hành chuẩn bị một DB mới theo runbook. |
+
+Phát hành thật cần sự phê duyệt riêng. [Quy trình cấp, thu hồi và nghiệm thu HTTPS](release-gd7.md)
+
 ## GĐ6 · Hội viên → Quầy → PT → Đối soát
 
 Chuẩn bị database mới theo [runbook Windows](portfolio-windows.md). Mở các phiên riêng tại `/dang-nhap`, chọn Thủ Dầu Một. Các tên ngắn bên dưới dùng hậu tố `@club.example` và mật khẩu lần đầu từ `DEMO_PASSWORD`.

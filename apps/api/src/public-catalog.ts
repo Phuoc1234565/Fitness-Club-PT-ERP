@@ -1,9 +1,16 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { Database } from './db';
 
 @Controller('public/catalog')
 export class PublicCatalogController {
   constructor(private readonly db:Database) {}
+
+  @Get('ready')
+  async ready(){
+    try {await this.db.branch.findFirst({select:{id:true}})}
+    catch {throw new ServiceUnavailableException('Chưa sẵn sàng.')}
+    return {ready:true};
+  }
 
   @Get()
   async get(){

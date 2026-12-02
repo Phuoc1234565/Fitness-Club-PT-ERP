@@ -10,6 +10,7 @@ import { AddMember,Contracts,Training,Classes } from './operations';
 import './styles.css';
 import { MemberHome,MemberPortal } from './member-portal';
 const PublicHome=lazy(()=>import('./public-home'));
+const Showcase=lazy(()=>import('./showcase'));
 const SignIn=lazy(()=>import('./access').then(m=>({default:m.SignIn})));
 const BranchReport=lazy(()=>import('./branch-report'));
 const Finance=lazy(()=>import('./finance'));
@@ -126,5 +127,6 @@ function App() {
 }
 createRoot(document.getElementById('root')!).render(<QueryClientProvider client={cache}><BrowserRouter><Suspense fallback={<main>Đang mở màn hình…</main>}><Routes>
   <Route path="/" element={<PublicHome/>}/>
+  <Route path="/demo/*" element={<Showcase/>}/>
   <Route path="*" element={<App/>}/>
 </Routes></Suspense></BrowserRouter></QueryClientProvider>);

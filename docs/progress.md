@@ -85,3 +85,23 @@ Bắt đầu từ `main` tại `a6d549f`, với cây làm việc sạch. GitHub 
 Trong lần chạy đầu, sandbox Windows chặn process con của Node và esbuild. Đã chạy lại với quyền mở process local. Lệnh seed gọi thẳng CLI bằng Node để làm việc trong đường dẫn Windows có ký tự `&`. Phép kiểm thời hạn hàng chờ từng phụ thuộc đồng hồ của tiến trình test. API hiện ghi cùng mốc cấp suất cho thời điểm cập nhật và hạn giữ; test đối chiếu đúng 600.000 ms giữa hai giá trị đã lưu, sau đó vẫn thử hết hạn và tranh suất.
 
 Chưa chạy BullMQ và thử khởi động lại với Redis vì môi trường không có `TEST_REDIS_URL` riêng. Chưa thử webcam vật lý, CI của commit GĐ6, đăng nhập hay hành trình đa vai trò trên Render. Không phát sinh giao dịch thanh toán thật.
+
+## GĐ7 · Ứng viên showcase online
+
+Điểm đầu là `eb3f66b`, workspace sạch. Đã đối chiếu Blueprint, bootstrap, SPA và cấu hình origin của `origin/deploy/render-gd5` qua Git.
+
+| Phạm vi | Tệp và hành vi |
+| --- | --- |
+| Trang khách | `public-home.tsx`, router và `showcase.tsx/.css`. Nút **Xem demo** dẫn tới năm bước với dữ liệu công khai, đường dẫn sâu, điều hướng bàn phím và nhãn mô phỏng. |
+| Lời mời | `showcase-cli.ts` và script `showcase` trong `package.json`. Kiểm đích trước khi ghi, nạp nguyên tử trên DB trống, cấp mật khẩu riêng, tạo hợp đồng mẫu, lớp Yoga và buổi PT đã qua giờ. Thu hồi khóa tài khoản và phiên. Tái lập một đợt mới trên DB biệt lập khi ca cũ đã qua. |
+| Hosting | `render.gd7.yaml`, `main.ts`, `config.ts`, `public-catalog.ts`. Một origin cho web build, API và Socket.IO, readiness đọc DB. Dùng lại schema GĐ6. Mẫu phát hành có tên tài nguyên riêng và tắt auto-deploy. |
+| Nghiệm thu | `scripts/test-db.mjs`, `scripts/test-tls.mjs`, `playwright.config.ts`, `invites.test.ts`, `showcase.spec.ts` và helper camera dùng chung với GĐ6. Mỗi suite ghi trên DB tạm. |
+
+README và [kịch bản demo](demo-script.md) mô tả hai lối trải nghiệm. [Runbook phát hành](release-gd7.md) có thứ tự phê duyệt, biến cấu hình, sao lưu, phục hồi thử, smoke test và quay lui. Ngày 02/12/2026, Render trong My Workspace ghi DB Free GĐ5 hết hạn 18:40:40 ngày 31/12/2026 theo giờ Việt Nam. Kiểm tra lại trước khi duyệt tài nguyên.
+
+### Nghiệm thu cục bộ GĐ7
+
+- Đã chạy lại trên Windows với cụm PostgreSQL 16 tạm độc lập. Sinh Prisma Client, lint, typecheck, build và kiểm tra khoảng trắng trong diff đều qua.
+- Qua 3 unit, 25 kết quả integration và 14/14 Playwright trên Edge, gồm 10 ca hồi quy và 4 ca GĐ7. Trang khách qua 360, 390 và 1280 px, giữ bước khi tải lại, không gọi API từ kịch bản. Luồng mời qua HTTPS loopback dùng cookie Secure/HttpOnly, QR và WebSocket; số dư PT vẫn 10 sau check-in, còn 9 sau xác nhận, chỉ ghi một khoản 150.000 ₫ dù xác nhận lại. Webcam vật lý chưa thử.
+- Blueprint dùng thuộc tính PostgreSQL database theo tài liệu Render. Startup đối chiếu tên DB, còn lệnh cấp và thu hồi cần SHOWCASE_TARGET xác nhận riêng. Test kiểm sai đích và chặn dùng cấu hình startup để cấp hoặc thu hồi.
+- Schema không đổi. Chưa áp Blueprint, chưa provision hoặc deploy trên Render. Kiểm tra GitHub Actions theo đúng SHA của nhánh ứng viên trước khi duyệt phát hành.

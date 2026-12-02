@@ -1,6 +1,7 @@
 import {test,expect,type Page} from '@playwright/test';
 import {mkdir} from 'node:fs/promises';
 import {call,signIn as apiSignIn} from './helpers';
+import {scanDisplayedQr} from './qr-camera';
 async function signIn(page:Page,alias:string){
   await page.goto('/dang-nhap');
   await page.getByLabel('Email').fill(alias+'@club.example');
@@ -36,18 +37,7 @@ test('Bán gói, QR, PT và tiền công qua ba tài khoản',async({browser})=>
     await member.getByRole('link',{name:'QR của tôi'}).click();
     await expect(member.getByRole('img',{name:'Mã QR vào cửa'})).toBeVisible();
     const token=await member.getByLabel('Token thử tại quầy').inputValue();
-    const qr=await member.getByRole('img',{name:'Mã QR vào cửa'}).getAttribute('src');
-    await sales.evaluate(async src=>{
-      const img=new Image();img.src=src;await img.decode();
-      const canvas=document.createElement('canvas');canvas.width=canvas.height=320;
-      const ctx=canvas.getContext('2d')!;
-      ctx.drawImage(img,0,0,320,320);
-      const stream=canvas.captureStream(10);
-      const timer=setInterval(()=>ctx.drawImage(img,0,0,320,320),100);
-      Object.defineProperty(navigator.mediaDevices,'getUserMedia',{value:async()=>stream});
-      window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});
-    },qr!);
-    await sales.getByRole('button',{name:'Mở camera'}).click();
+    await scanDisplayedQr(member,sales);
     await expect(sales.getByText('Đã vào cửa · Mai Nguyễn')).toBeVisible();
     await expect(sales.getByRole('img',{name:'Ảnh hội viên để đối chiếu'})).toBeVisible();
     await sales.getByLabel('Token thử tại quầy').fill(token);
