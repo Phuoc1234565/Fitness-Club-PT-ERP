@@ -65,7 +65,8 @@ export function Training({data,actor,branchId,refresh,coach}:Props & {coach:bool
   <label>Giờ tập (giờ Việt Nam)<input type="datetime-local" name="time" required/></label></div>
   <details><summary>Giờ làm việc của {trainer.name}</summary>{[...trainer.availability].sort((a,b)=>a.weekday-b.weekday || a.fromMinute-b.fromMinute).map(a=><p key={a.weekday+'-'+a.fromMinute}>{days[a.weekday]} · {hour(a.fromMinute)}–{hour(a.toMinute)}</p>)}</details>
   <Button disabled={pending}>Đặt buổi 60 phút</Button></form>:<Empty>{options.length?'Chi nhánh chưa có huấn luyện viên.':'Cần gói PT đang hoạt động và còn buổi khả dụng.'}</Empty>}</Panel>}
-  <Panel title="Danh sách buổi PT">{data.bookings.map(b=><article className="row" key={b.id}><div><b>{date(b.startsAt)}</b><p>{b.member.user.name} · PT {b.trainer.name}</p></div><div className="actions"><State value={b.status}/>
+  <Panel title="Danh sách buổi PT">{data.bookings.map(b=><article className="row" key={b.id}><div><b>{date(b.startsAt)}</b><p>{b.member.user.name} · PT {b.trainer.name}</p>
+  {coach && b.status==='AWAITING_MEMBER_CONFIRMATION' && <p>Đã đánh dấu dạy. Tiền công sẽ ghi khi hội viên xác nhận.</p>}</div><div className="actions"><State value={b.status}/>
   {coach && b.status==='BOOKED' && (new Date(b.endsAt)<=new Date() || actor.demo) && <Button disabled={pending} onClick={()=>{
     const early=Date.parse(b.endsAt)>Date.now();
     void act('pt/bookings/'+b.id+'/'+(early?'demo-complete':'trainer-complete'),{},'Đã gửi hội viên xác nhận.');

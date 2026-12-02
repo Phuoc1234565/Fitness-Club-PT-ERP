@@ -18,6 +18,9 @@ test('Lễ tân đăng ký khách mới và bán vé ngày; khách mở QR',asyn
     await staff.getByLabel('Mật khẩu ban đầu').fill(password);
     await staff.getByRole('button',{name:'Tạo hội viên'}).click();
     await expect(staff.getByText('Khách thử vé ngày',{exact:true})).toBeVisible();
+    await staff.getByLabel('Tìm theo tên hội viên').fill('khach thu');
+    await expect(staff.getByText('Khách thử vé ngày',{exact:true})).toBeVisible();
+    await expect(staff.getByText('Mai Nguyễn',{exact:true})).toHaveCount(0);
     await staff.getByRole('link',{name:'Hợp đồng',exact:true}).click();
     await staff.getByRole('combobox',{name:'Hội viên',exact:true}).selectOption({label:'Khách thử vé ngày'});
     const plan=staff.getByRole('combobox',{name:'Gói tập',exact:true});
@@ -27,7 +30,16 @@ test('Lễ tân đăng ký khách mới và bán vé ngày; khách mở QR',asyn
     await expect(staff.getByText('Đang hoạt động',{exact:true})).toBeVisible();
     await login(customer,email,password);
     await expect(customer.getByText('Vé gym 1 ngày',{exact:true})).toBeVisible();
-    await customer.getByRole('link',{name:'Mở QR vào cửa'}).click();
+    await expect(customer.getByText('Được vào cửa bằng mã QR.')).toBeVisible();
+    await customer.getByRole('link',{name:'Mã QR',exact:true}).click();
     await expect(customer.getByRole('img',{name:'Mã QR vào cửa'})).toBeVisible();
+    await staff.getByRole('link',{name:'Quầy check-in'}).click();
+    await staff.getByLabel('Token thử tại quầy').fill(await customer.getByLabel('Token thử tại quầy').inputValue());
+    await staff.getByRole('button',{name:'Kiểm tra mã'}).click();
+    await expect(staff.getByText('Đã vào cửa · Khách thử vé ngày')).toBeVisible();
+    await staff.reload();
+    await expect(staff.getByText('Khách thử vé ngày',{exact:true})).toBeVisible();
+    await customer.goto('/tong-quan');
+    await expect(customer.getByText('Được vào cửa bằng mã QR.')).toBeVisible();
   }finally{await Promise.all([staff.close(),customer.close()])}
 });

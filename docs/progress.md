@@ -61,3 +61,27 @@ Trên Windows, lint, typecheck, build và npm test đã qua. Lượt npm test cu
 Lượt đầu gặp lỗi quyền tạo tiến trình con của sandbox Windows. Khi chạy lại với quyền mở Prisma/Vite/Edge, test hàng chờ GĐ3 bộc lộ phép so thứ tự UUID ngẫu nhiên sau khi queuedAt đã về null. Đã đổi thành kiểm tra trạng thái theo danh tính từng hội viên. Một lượt quét camera video quá thời gian, ca này đã qua khi chạy lại với cùng phép kiểm. Test giao diện thanh toán dùng combobox theo tên truy cập của trình duyệt.
 
 Chưa chạy BullMQ trên Redis test riêng, CI trên GitHub hoặc reverse proxy HTTPS của staging. Chưa có nhà cung cấp sandbox. Không thực hiện giao dịch thật. Vite build còn cảnh báo kích thước chunk và chú thích thư viện.
+
+## GĐ6 · Demo portfolio đa vai trò
+
+Bắt đầu từ `main` tại `a6d549f`, với cây làm việc sạch. GitHub xác nhận CI GĐ5 trên commit này đã thành công. Nhánh Render GĐ5 có bộ khởi tạo riêng cho danh mục, tài khoản quản trị và hội viên. GĐ6 chỉ chạy local. [Lượt CI GĐ5](https://github.com/Phuoc1234565/Fitness-Club-PT-ERP/actions/runs/46636678432)
+
+- `npm.cmd run db:portfolio` nạp hai cơ sở, năm vai trò, thẻ tháng, vé ngày cũ, gói PT, lớp Yoga đầy, số đo giả có phân công và hoa hồng tháng trước. Ngày lớp tính theo lần nạp. Dùng giao dịch và khóa seed, giữ nguyên mật khẩu, số buổi và giao dịch khi nạp lại.
+- Trang đầu hội viên hiển thị gói, quyền vào cửa, buổi PT còn lại và lịch cá nhân kế tiếp. Quầy tra tên có hoặc không dấu. PT và quản lý thấy buổi đang chờ hội viên xác nhận.
+- Playwright mở QR trên điện thoại, ghi nhận vé gym ở quầy và tải lại. Kịch bản PT kiểm tra số dư sau check-in, gửi lặp xác nhận buổi đã dạy và kiểm tra một khoản 150.000 ₫ ở cả PT và quản lý. Kịch bản hàng chờ dùng trực tiếp lớp đầy của GĐ6.
+- Dùng Node 24.21.0, npm 11.19.0 và PostgreSQL 16 từ binary sẵn có. Khởi tạo cụm test riêng trên loopback, rồi nạp demo vào database mới. Các suite tạo DB tạm khác qua `TEST_ADMIN_URL`. Giữ schema GĐ5 và tám migration hiện có.
+- Cập nhật hai action trong CI sang v6 để xử lý cảnh báo Node 20 của lượt GĐ5. Trình tự kiểm tra với PostgreSQL và Chromium giữ nguyên. Nhánh GĐ6 chỉ có commit local.
+
+Đã thử cổng hội viên với dữ liệu portfolio ở 360 và 390 px, màn hình quản lý ở 1280 px. Ảnh trang hội viên trong README lấy từ phiên này. Hướng dẫn tái lập, kịch bản năm phút và checklist staging nằm trong [runbook Windows](portfolio-windows.md), [kịch bản demo](demo-script.md) và [hướng dẫn staging](deployment.md).
+
+| Lệnh đã chạy từ thư mục gốc trên Windows | Kết quả GĐ6 |
+| --- | --- |
+| `npm.cmd run db:generate`, `npm.cmd run db:migrate`, `npm.cmd run db:portfolio` | Sinh client, áp tám migration và nạp được kịch bản trên DB demo trống. Kiểm thử nạp lại sau một buổi PT đã hoàn tất giữ số dư 9, sổ tiền công, lịch sử, lớp và mật khẩu. |
+| `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build` | Cả ba qua. Rollup còn cảnh báo chú thích của Zod và chunk chính khoảng 598 kB trước gzip. |
+| `npm.cmd test` | 3 unit và 24 kết quả integration trên 12 suite PostgreSQL, tính cả bài con. Bao gồm nhắc lịch nền khi Redis trống, giới hạn chi nhánh, InBody, export, thanh toán offline và nâng cấp từ GĐ4. |
+| `npm.cmd run test:e2e` | 10/10 kịch bản Edge qua. Hai suite hàng chờ và bán vé được chạy lại riêng sau khi bổ sung kiểm tra giao diện. |
+| `npm.cmd run dev` | Đăng nhập thành công trên bản portfolio ở cổng 5173 với Mai, Huy và quản lý. |
+
+Trong lần chạy đầu, sandbox Windows chặn process con của Node và esbuild. Đã chạy lại với quyền mở process local. Lệnh seed gọi thẳng CLI bằng Node để làm việc trong đường dẫn Windows có ký tự `&`. Phép kiểm thời hạn hàng chờ từng phụ thuộc đồng hồ của tiến trình test. API hiện ghi cùng mốc cấp suất cho thời điểm cập nhật và hạn giữ; test đối chiếu đúng 600.000 ms giữa hai giá trị đã lưu, sau đó vẫn thử hết hạn và tranh suất.
+
+Chưa chạy BullMQ và thử khởi động lại với Redis vì môi trường không có `TEST_REDIS_URL` riêng. Chưa thử webcam vật lý, CI của commit GĐ6, đăng nhập hay hành trình đa vai trò trên Render. Không phát sinh giao dịch thanh toán thật.

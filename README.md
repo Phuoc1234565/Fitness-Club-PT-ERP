@@ -2,6 +2,12 @@
 
 Ứng dụng tiếng Việt cho lễ tân, quản lý, PT và hội viên. Dữ liệu được lưu trong PostgreSQL. Thời gian hiển thị theo Việt Nam và tiền dùng số nguyên VND.
 
+## Trải nghiệm demo GĐ6
+
+Trong năm phút, bạn có thể dùng QR vào cửa bằng vé gym, xác nhận một buổi PT để thấy số dư từ 10 còn 9, nhận suất Yoga từ hàng chờ và đối soát khoản thu tháng trước. Bắt đầu với [runbook Windows cho database demo mới](docs/portfolio-windows.md), sau đó mở [kịch bản theo vai trò](docs/demo-script.md). Dữ liệu, số đo và giao dịch đều là giả lập.
+
+<img src="docs/images/gd6-trang-hoi-vien.png" width="300" alt="Cổng hội viên trên điện thoại với gói PT còn 10 buổi, lịch Yoga và nút mở QR">
+
 ## Chạy local trên Windows
 
 Dùng Node 24.x, npm 11.x và PostgreSQL riêng cho dự án (đã thử với PostgreSQL 16). Tạo database trống `fitness_dev` bằng tài khoản có quyền migration. Từ thư mục gốc chạy trong PowerShell:
@@ -58,7 +64,7 @@ Seed và các thao tác mô phỏng chỉ mở khi bật demo trong dev/test. Ch
 
 ## Tài khoản giả
 
-Tất cả dùng mật khẩu demo tự đặt trong `.env`. Seed lại cập nhật mật khẩu các tài khoản demo. Tài khoản nhân viên và hai hội viên trực thuộc Thủ Dầu Một. Quản trị viên có thể chuyển sang Quận 1 để kiểm tra phạm vi và trạng thái rỗng.
+Các tài khoản được tạo lần đầu với `DEMO_PASSWORD` do bạn đặt. Khi nạp lại, tài khoản giữ mật khẩu hiện có. Tài khoản nhân viên và hai hội viên trực thuộc Thủ Dầu Một. Quản trị viên có thể chuyển sang Quận 1 để kiểm tra phạm vi và trạng thái rỗng.
 
 | Vai trò | Email |
 | --- | --- |

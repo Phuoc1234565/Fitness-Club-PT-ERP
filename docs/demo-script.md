@@ -1,4 +1,22 @@
-# Demo MVP trong 5 phút
+# Demo Nhịp Club trong 5 phút
+
+## GĐ6 · Hội viên → Quầy → PT → Đối soát
+
+Chuẩn bị database mới theo [runbook Windows](portfolio-windows.md). Mở các phiên riêng tại `/dang-nhap`, chọn Thủ Dầu Một. Các tên ngắn bên dưới dùng hậu tố `@club.example` và mật khẩu lần đầu từ `DEMO_PASSWORD`.
+
+| Thời gian | Vai trò và thao tác | Kết quả cần đối chiếu |
+| --- | --- | --- |
+| 0:00–1:00 | Mở trang công khai xem vé gym và gói PT. Đăng nhập `member` trên điện thoại, mở **Mã QR**. `sales` vào **Quầy check-in**, quét hoặc dán token thử. | Mai được vào cửa. Khi tải lại, quầy còn lượt vào và **Gói của tôi** vẫn còn 10/10 buổi PT. |
+| 1:00–2:00 | Mai chọn **Đặt lịch**, chọn Quân Võ · PT Gym, nhập 10:00 ngày mai. `gymcoach` vào **Lịch PT**, chọn **Mô phỏng đã dạy**. | Một buổi đang giữ. PT thấy **Chờ hội viên xác nhận**. Quản lý cũng thấy buổi này ở **Tổng quan**. |
+| 2:00–3:00 | Mai tải lại **Lịch PT**, nhấn **Xác nhận đã tập**. PT mở **Tiền công PT**. | Mai còn 9/10. PT thấy một khoản 150.000 ₫. Tải lại để đối chiếu. |
+| 3:00–4:00 | `member2` (Huy) mở **Lịch tuần**, chọn tuần có **Yoga nền tảng** (hai ngày sau lần tạo DB), vào hàng chờ. Mai hủy chỗ. Huy tải lại, chọn đúng tuần và **Nhận suất**. | Lớp một chỗ chuyển từ đầy sang giữ chỗ cho Huy trong 10 phút, rồi sang đã đặt. |
+| 4:00–5:00 | `manager` xem **Tiền công PT**, rồi vào **Đối soát**, lập kỳ tháng trước theo mặc định. `admin` có thể chuyển sang Quận 1 để xem phạm vi khác. | Tiền công buổi vừa xác nhận thuộc tháng hiện tại. Kỳ tháng trước tại Thủ Dầu Một có một bút toán Sales 1.500 ₫ từ vé ngày 50.000 ₫. |
+
+**Thử riêng vé gym tại quầy.** Sales tạo hội viên giả mới ở **Hội viên**, tìm theo tên, vào **Hợp đồng**, chọn vé gym 1 ngày rồi **Thu tiền mô phỏng**. Đăng nhập bằng tài khoản vừa tạo, mở QR và quét tại Thủ Dầu Một. Tải lại quầy để kiểm tra lượt vào. Thời hạn vé là 24 giờ kể từ lúc ghi thu. Dùng lại cùng mã ngay sau đó để thấy phản hồi từ chối. Huy cũng có thể vào cửa bằng thẻ tháng mà không cần đặt PT.
+
+**Thử quyền hồ sơ tập.** Khánh (`trainer`) mở **Hồ sơ tập luyện** của Mai để đọc số đo hư cấu đã được phân công. Mai xem lại ở **Tiến độ**. Sales và quản lý chỉ truy cập các màn hình nghiệp vụ theo quyền.
+
+## Kịch bản MVP với seed cơ bản GĐ2
 
 Dùng ba phiên trình duyệt riêng cho lễ tân, hội viên Mai và PT Khánh. Mỗi phiên có cookie riêng. Chọn cơ sở Thủ Dầu Một.
 

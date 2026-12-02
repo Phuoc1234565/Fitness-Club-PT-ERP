@@ -22,12 +22,25 @@ const MemberQR=lazy(()=>import('./checkin').then(m=>({default:m.MemberQR})));
 const Scanner=lazy(()=>import('./checkin').then(m=>({default:m.Scanner})));
 
 const cache=new QueryClient({defaultOptions:{queries:{retry:false}}});
-function Overview({data,team,coach}:{data:Workspace;team:boolean;coach:boolean}) {
+function MemberDirectory({members}:{members:Workspace['members']}) {
+  const [query,setQuery]=useState('');
+  const collate=(value:string)=>value.toLocaleLowerCase('vi').normalize('NFD').replace(/\p{M}/gu,'').replaceAll('đ','d');
+  const needle=collate(query.trim());
+  const matches=members.filter(m=>collate(m.user.name).includes(needle));
+  return <Panel title="Danh sách hội viên"><label>Tìm theo tên hội viên<input type="search" value={query} onChange={e=>setQuery(e.target.value)}/></label>
+    {matches.map(m=><div className="row" key={m.id}><b>{m.user.name}</b></div>)}
+    {!matches.length && <Empty>{needle?'Không tìm thấy hội viên khớp tên.':'Chưa có hội viên.'}</Empty>}</Panel>;
+}
+function Overview({data,team,coach,manager}:{data:Workspace;team:boolean;coach:boolean;manager:boolean}) {
   const active=data.contracts.filter(c=>c.status==='ACTIVE');
+  const followUp=data.bookings.filter(b=>b.status==='NO_SHOW' || b.status==='AWAITING_MEMBER_CONFIRMATION');
   const metrics=team ? [['Hội viên',data.members.length],['Hợp đồng hoạt động',active.length],['Lịch PT đã đặt',data.bookings.filter(b=>b.status==='BOOKED').length]] :
     coach ? [['Lịch PT đã đặt',data.bookings.filter(b=>b.status==='BOOKED').length],['Lớp sắp dạy',data.classes.length],['Buổi hoàn tất',data.bookings.filter(b=>b.status==='COMPLETED').length]] :
     [['Gói đang tập',active.length],['Buổi PT khả dụng',active.reduce((s,c)=>s+c.available,0)],['Buổi đang giữ',active.reduce((s,c)=>s+c.held,0)]];
   return <><div className="metrics">{metrics.map(([label,value])=><div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
+  {manager && <Panel title="Buổi PT cần theo dõi">{followUp.slice(0,5).map(b=><div key={b.id} className="row"><div><b>{b.member.user.name} · {b.trainer.name}</b><p>{date(b.startsAt)}</p></div><State value={b.status}/></div>)}
+    {followUp.length===0 && <Empty>Chưa có buổi vắng mặt hoặc chờ hội viên xác nhận.</Empty>}
+    <NavLink to="/lich-tuan">Mở lịch tuần</NavLink></Panel>}
   <Panel title="Lịch PT sắp tới">{data.bookings.filter(b=>b.status==='BOOKED' && Date.parse(b.startsAt)>Date.now()).sort((a,b)=>a.startsAt.localeCompare(b.startsAt)).slice(0,5).map(b=><div key={b.id} className="row"><div><b>{b.member.user.name} · {b.trainer.name}</b><p>{date(b.startsAt)}</p></div><State value={b.status}/></div>)}{!data.bookings.some(b=>b.status==='BOOKED' && Date.parse(b.startsAt)>Date.now()) && <Empty>Chưa có lịch PT sắp tới.</Empty>}</Panel>
   <Panel title="Lớp nhóm sắp tới">{data.classes.map(c=><div key={c.id} className="row"><div><b>{c.name}</b><p>{date(c.startsAt)} · {c.room.name}</p></div><span>{c._count.bookings}/{c.capacity} chỗ</span></div>)}{!data.classes.length && <Empty>Chưa có lớp trong lịch.</Empty>}</Panel></>;
 }
@@ -54,8 +67,8 @@ function Club({actor,signOut}:{actor:Actor;signOut:()=>void}) {
   const data=workspace.data;
 
   const screens:Record<string,React.ReactNode>=data?{
-    '/tong-quan':<>{actor.profile && <div className="quick"><Button asChild><NavLink to="/qr"><QrCode size={18}/>Mở QR vào cửa</NavLink></Button><Button variant="secondary" asChild><NavLink to="/lich-pt"><CalendarDays size={18}/>Đặt lịch tập</NavLink></Button></div>}<Overview data={data} team={team} coach={coach}/></>,
-    '/hoi-vien':<><AddMember key={branchId} branchId={branchId} refresh={workspace.refetch}/><Panel title="Danh sách hội viên">{data.members.map(m=><div className="row" key={m.id}><b>{m.user.name}</b></div>)}{!data.members.length && <Empty>Chưa có hội viên.</Empty>}</Panel></>,
+    '/tong-quan':<Overview {...{data,team,coach,manager}}/>,
+    '/hoi-vien':<><AddMember key={branchId} branchId={branchId} refresh={workspace.refetch}/><MemberDirectory key={'members-'+branchId} members={data.members}/></>,
     '/hop-dong':<Contracts key={branchId} {...{data,actor,branchId,team,refresh:workspace.refetch}}/>,
     '/lich-pt':<Training key={branchId} {...{data,actor,branchId,coach,refresh:workspace.refetch}}/>,
     '/lich-tuan':<WeeklyCalendar key={branchId} {...{data,actor,branchId,refresh:workspace.refetch}}/>,

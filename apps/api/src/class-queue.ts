@@ -42,7 +42,10 @@ async function promote(tx:Tx,s:ClassSession){
     const reason=await eligible(tx,row.memberId,s);
     if(reason)await tx.classBooking.update({where:{id:row.id},data:{status:'SKIPPED',reason}});
     else{
-      await tx.classBooking.update({where:{id:row.id},data:{status:'OFFERED',offerUntil:new Date(Math.min(+s.startsAt,Date.now()+600000))}});
+      const offeredAt=new Date();
+      await tx.classBooking.update({where:{id:row.id},data:{
+        status:'OFFERED',updatedAt:offeredAt,offerUntil:new Date(Math.min(+s.startsAt,+offeredAt+600000))
+      }});
       if(--free===0)break;
     }
   }

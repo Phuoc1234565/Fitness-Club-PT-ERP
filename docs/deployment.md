@@ -1,5 +1,24 @@
 # Chạy bản staging Nhịp Club
 
+## Checklist GĐ6 trước một buổi showcase
+
+- [ ] Dùng môi trường và database staging riêng, HTTPS đúng origin, không gian thử chỉ chứa dữ liệu giả. Cấp riêng tài khoản theo vai trò và cơ sở, phân phối thông tin đăng nhập qua kênh riêng và thu hồi sau buổi thử. Giữ `DEMO_MODE=false`, bỏ các biến test, mật khẩu seed và khóa offline.
+- [ ] Kiểm tra trang công khai và catalog, đăng nhập bằng tài khoản được cấp, reload đường dẫn sâu như `/hop-dong` và kiểm tra cookie Secure. Thử từng vai trò đã provision. Trên nhánh Render GĐ5, bootstrap chỉ cấp quản trị và hội viên cùng bảng giá.
+- [ ] Mở hai quầy cùng cơ sở và một quầy khác cơ sở. Kiểm tra WebSocket upgrade, sự kiện check-in ở đúng cơ sở và thông báo chỉ đến hội viên liên quan. Kiểm tra trình duyệt đồng bộ lại từ API sau sự kiện.
+- [ ] Trong giờ API hoạt động, đặt một lịch thử sắp bắt đầu trong 60 phút. Kiểm tra thông báo qua hai chu kỳ nhắc và sau khi khởi động lại. Kiểm tra số lượng thông báo cho cùng người, buổi và giờ bắt đầu.
+- [ ] Ghi commit ứng dụng và phiên bản schema. Tạo bản dump trước nâng cấp, phục hồi thử vào DB biệt lập và đối chiếu tổng giao dịch. Chuẩn bị release quay lui và kiểm tra lại đăng nhập, QR, báo cáo sau khi chuyển phiên bản.
+- [ ] Kiểm tra ngày hết hạn DB trong dashboard trước buổi demo. Render Postgres Free có hạn 30 ngày kể từ khi tạo, thêm 14 ngày gia hạn sau khi hết hạn trước khi dữ liệu bị xóa. Free thiếu backup do nền tảng quản lý. Xuất bản sao trước khi DB ngừng truy cập và lên lịch phục hồi thử. [Giới hạn chính thức của Render](https://render.com/docs/free#free-postgres)
+
+Checklist này dành cho lần nghiệm thu staging riêng. GĐ6 được kiểm tra trên Windows local. Webcam vật lý, phiên đăng nhập HTTPS và nghiệp vụ trên Render cần được kiểm tra tại môi trường tương ứng.
+
+### Kiểm chứng BullMQ khi có Redis test
+
+Đặt `TEST_REDIS_URL` trỏ Redis dành riêng cho test, đồng thời kiểm tra `TEST_ADMIN_URL`. Chạy `npm.cmd run test:integration -- finance-notifications.test.ts` để thử vòng nhắc và chống lặp. Một lượt suite xanh cũng có thể do PostgreSQL dự phòng. Để xác minh BullMQ, đặt `REDIS_URL` của demo local trỏ vào Redis test riêng đó, chạy `npm.cmd run dev`, tạo lịch trong cửa sổ 60 phút và kiểm tra job hoàn tất trong queue `nhip-club-appointment-reminders`. Đối chiếu đúng một thông báo trong hộp tin, dừng ứng dụng bằng Ctrl+C rồi chạy lại cùng cấu hình. Sau ít nhất 60 giây, kiểm tra số job đã hoàn tất tăng, lịch tạo job định kỳ còn một và cùng thông báo không bị tạo lần hai. Lưu kết quả theo từng lần chạy. Khi để trống Redis, PostgreSQL tự quét mỗi 30 giây.
+
+### Điều kiện mở mốc thanh toán sandbox
+
+Chọn nhà cung cấp và cấp tài khoản sandbox cùng tài liệu xác thực. Chuẩn bị callback HTTPS, bí mật tách theo môi trường, quy trình luân chuyển và giới hạn log. Chốt cách đối chiếu giao dịch, phí, hoàn tiền và xử lý chênh lệch. Nghiệm thu trên tiền thử với các ca thành công, thất bại, hết hạn, sai chữ ký/số tiền/đơn hàng, callback lặp hoặc đến muộn, phục hồi sau gián đoạn và đối soát khớp hai bên. GĐ6 chỉ dùng mô phỏng trên dev/test.
+
 ## Chuẩn bị
 
 Dùng Node 24.x, npm 11.x, PostgreSQL 16 và reverse proxy HTTPS có thể phục vụ file tĩnh. Chạy một instance API. Dành database, tài khoản PostgreSQL và thư mục release riêng cho staging. Tài khoản migration cần quyền tạo bảng, kiểu và index. Tài khoản runtime cần đọc/ghi các bảng nghiệp vụ. Người vận hành cấp tài khoản ứng dụng staging qua quy trình nội bộ. Repo chỉ cung cấp seed tài khoản demo cho dev/test.

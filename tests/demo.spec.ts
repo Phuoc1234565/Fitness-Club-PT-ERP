@@ -1,5 +1,6 @@
 import {test,expect,type Page} from '@playwright/test';
 import {mkdir} from 'node:fs/promises';
+import {call,signIn as apiSignIn} from './helpers';
 async function signIn(page:Page,alias:string){
   await page.goto('/dang-nhap');
   await page.getByLabel('Email').fill(alias+'@club.example');
@@ -19,7 +20,7 @@ test('Bán gói, QR, PT và tiền công qua ba tài khoản',async({browser})=>
   const trainer=await browser.newPage({baseURL:process.env.WEB_ORIGIN});
   try{
     await Promise.all([signIn(sales,'sales'),signIn(member,'member'),signIn(trainer,'trainer')]);
-    await member.getByRole('link',{name:'Gói của tôi'}).click();
+    await member.getByRole('main').getByRole('link',{name:'Gói của tôi',exact:true}).click();
     await expect(member.getByText('Chưa có hợp đồng.')).toBeVisible();
     await sales.getByRole('link',{name:'Hợp đồng',exact:true}).click();
     await sales.getByRole('combobox',{name:'Hội viên',exact:true}).selectOption({label:'Mai Nguyễn'});
@@ -67,6 +68,11 @@ test('Bán gói, QR, PT và tiền công qua ba tài khoản',async({browser})=>
     await member.reload();
     await member.getByRole('button',{name:'Xác nhận đã tập'}).click();
     await expect(member.getByText('Đã hoàn tất buổi tập và ghi nhận tiền công.')).toBeVisible();
+    const tokenMember=await apiSignIn('member');
+    const branchId=(await call('branches',tokenMember)).data[0].id;
+    const booking=(await call('workspace?branchId='+branchId,tokenMember)).data.bookings[0];
+    expect(booking.status).toBe('COMPLETED');
+    expect((await call('pt/bookings/'+booking.id+'/member-confirm',tokenMember,{})).status).toBe(201);
     await member.getByRole('link',{name:'Gói của tôi'}).click();
     await expect(member.getByText('Còn 9/10 buổi',{exact:false})).toBeVisible();
     await photo(member,'goi-hoi-vien');
@@ -75,5 +81,11 @@ test('Bán gói, QR, PT và tiền công qua ba tài khoản',async({browser})=>
     expect(await member.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await trainer.goto('/tien-cong');
     await expect(trainer.locator('article, .row').filter({hasText:'150.000'})).toHaveCount(1);
+    const manager=await browser.newPage({baseURL:process.env.WEB_ORIGIN});
+    try {
+      await signIn(manager,'manager');
+      await manager.getByRole('link',{name:'Tiền công PT'}).click();
+      await expect(manager.locator('.row').filter({hasText:'150.000'})).toHaveCount(1);
+    } finally {await manager.close()}
   }finally{await Promise.all([sales.close(),member.close(),trainer.close()])}
 });

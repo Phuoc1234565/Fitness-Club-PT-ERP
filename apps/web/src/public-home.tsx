@@ -22,7 +22,10 @@ function PlanCard({plan,onSelect}:{plan:PublicPlan;onSelect:(plan:PublicPlan)=>v
   return <article className={'nc-plan '+(plan.kind==='PT'?'nc-pt':'')}>
     <span className="nc-plan-type"><Ticket size={15} aria-hidden="true"/> {plan.kind==='DAY'?'Tập thử':plan.kind==='PT'?'Huấn luyện 1 kèm 1':'Gói thời hạn'}</span>
     <h3>{plan.name}</h3><p className="nc-price">{currency(plan.price)} <span>/ {plan.kind==='DAY'?'24 giờ':plan.kind==='PT'?plan.sessions+' buổi':plan.months+' tháng'}</span></p>
-    <p>{plan.kind==='DAY'?'Hiệu lực 24 giờ từ lúc thu tiền. Tự tập tại chi nhánh bán vé.':plan.kind==='PT'?'Đặt lịch riêng bằng số buổi của gói.':(plan.chain?'Tập tại các cơ sở trong hệ thống.':'Tập tại chi nhánh đăng ký.')+(plan.groupAccess?' Có quyền đặt lớp nhóm.':'')}</p>
+    <p>{plan.kind==='DAY'?'Hiệu lực 24 giờ từ lúc thu tiền. Tự tập tại chi nhánh bán vé.':<>
+      {plan.kind==='PT' && <>Đặt lịch riêng trong {plan.months} tháng. </>}
+      {plan.chain?'Tập tại các cơ sở trong hệ thống.':'Tập tại chi nhánh đăng ký.'}
+      {plan.groupAccess && ' Có quyền đặt lớp nhóm.'}</>}</p>
     <a href="#chi-nhanh" onClick={()=>onSelect(plan)}>Đăng ký tại quầy <ArrowUpRight size={16} aria-hidden="true"/></a>
   </article>;
 }

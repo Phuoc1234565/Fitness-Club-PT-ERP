@@ -63,7 +63,8 @@ try{
   await admin.query('CREATE DATABASE '+name);created=true;
   if(process.argv[4]!=='--compiled')await run(['node_modules/typescript/bin/tsc','-p','apps/api']);
   await run(['node_modules/prisma/build/index.js','migrate','deploy']);
-  await run(['apps/api/dist/prisma/seed.js']);
+  const portfolio=['portfolio.test.ts','calendar.spec.ts'].includes(suite);
+  await run(['apps/api/dist/prisma/seed.js',...(portfolio?['--portfolio']:[])]);
   await serve(['apps/api/dist/src/main.js'],'http://127.0.0.1:'+apiPort+'/api/v1/me','.');
   if(mode==='integration'){
     await run(['--import','tsx','--test','tests/'+suite]);
