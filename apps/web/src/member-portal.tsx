@@ -4,6 +4,8 @@ import { ArrowRight, CalendarDays, Clock3, Footprints, LayoutDashboard, LogOut, 
 import { date, type Named, type Workspace } from './api';
 import { Brand, State } from './ui';
 import './member-portal.css';
+import { scrollScene } from './scroll-scene';
+import { useNavGlide } from './interactive-motion';
 
 type Item = {path:string; name:string; icon:LucideIcon};
 type PortalProps = {
@@ -14,6 +16,7 @@ const tabLabels: Record<string,string> = {'/tong-quan':'Trang chủ','/hop-dong'
 const tabs=['/tong-quan','/hop-dong','/qr','/lop-nhom','/lich-tuan'];
 
 export function MemberPortal({name,items,branches,branchId,chooseBranch,refresh,busy,signOut,children}:PortalProps) {
+  const nav = useNavGlide();
   const initials=name.trim().split(/\s+/).slice(-2).map(word=>word[0]).join('').toUpperCase();
   return <div className="member-portal">
     <a className="mp-skip" href="#member-content">Đến nội dung chính</a>
@@ -22,8 +25,8 @@ export function MemberPortal({name,items,branches,branchId,chooseBranch,refresh,
       <div className="mp-account"><span className="mp-avatar" aria-hidden="true">{initials}</span><span className="mp-name"><b>{name}</b><span>Hội viên</span></span>
       <button type="button" className="mp-signout" aria-label="Đăng xuất" onClick={signOut}><LogOut size={17}/><span>Đăng xuất</span></button></div>
     </div></header>
-    <nav className="mp-nav mp-frame" aria-label="Điều hướng hội viên">
-      {items.map(({path,name:label,icon:Icon})=><NavLink className={!tabs.includes(path)?'mp-extra':undefined} end key={path} to={path} aria-label={label}><Icon size={19} aria-hidden="true"/><span className="mp-desktop-label">{label}</span><span aria-hidden="true" className="mp-mobile-label">{tabLabels[path] || label}</span></NavLink>)}
+    <nav ref={nav} className="mp-nav mp-frame club-glide" aria-label="Điều hướng hội viên">
+      {items.map(({path,name:label,icon:Icon})=><NavLink className={!tabs.includes(path)?'mp-extra':undefined} end key={path} to={path} aria-label={label}><span className="club-nav-ink" aria-hidden="true"/><Icon size={19} aria-hidden="true"/><span className="mp-desktop-label">{label}</span><span aria-hidden="true" className="mp-mobile-label">{tabLabels[path] || label}</span></NavLink>)}
     </nav>
     <main id="member-content" tabIndex={-1} className="mp-frame mp-main">
       <div className="mp-tools">
@@ -54,7 +57,7 @@ export function MemberHome({data,name,branchName}:{data?:Workspace; name:string;
   const needsConfirmation=data?.bookings.some(b=>b.status==='AWAITING_MEMBER_CONFIRMATION');
   const latest=data?.recentVisits.slice().sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt))[0];
   return <div className="mp-home">
-    <section className="mp-hero" aria-label="Chào mừng hội viên">
+    <section ref={scrollScene} data-light className="mp-hero" aria-label="Chào mừng hội viên">
       <div className="mp-ring" aria-hidden="true"><i/><i/><i/><span><Footprints size={52} strokeWidth={1.45}/></span></div>
       <div className="mp-welcome">
         <p className="mp-kicker"><LayoutDashboard size={15} aria-hidden="true"/> {branchName || 'Không gian hội viên'}</p>
@@ -67,7 +70,7 @@ export function MemberHome({data,name,branchName}:{data?:Workspace; name:string;
       </div>
     </section>
     {data && <div className="mp-grid">
-      <section className="mp-card"><div className="mp-card-top"><span className="mp-icon"><Ticket size={22} aria-hidden="true"/></span>{active.length>0 && <State value="ACTIVE"/>}</div>
+      <section ref={scrollScene} data-light className="mp-card"><div className="mp-card-top"><span className="mp-icon"><Ticket size={22} aria-hidden="true"/></span>{active.length>0 && <State value="ACTIVE"/>}</div>
         <h2>Gói tập của bạn</h2>
         {active.map(c=><div key={c.id}><strong>{c.planName}</strong>
           {c.kind==='PT' && <p>Còn {c.remaining}/{c.total} buổi PT · Đang giữ {c.held}</p>}
@@ -76,13 +79,13 @@ export function MemberHome({data,name,branchName}:{data?:Workspace; name:string;
         {!active.length && <p>Chưa có gói đang dùng tại cơ sở này. Ghé quầy để đăng ký hoặc gia hạn.</p>}
         <NavLink to="/hop-dong" className="mp-link">Xem chi tiết gói <ArrowRight size={16} aria-hidden="true"/></NavLink>
       </section>
-      <section className="mp-card"><div className="mp-card-top"><span className="mp-icon mp-violet"><CalendarDays size={22} aria-hidden="true"/></span></div>
+      <section ref={scrollScene} data-light className="mp-card"><div className="mp-card-top"><span className="mp-icon mp-violet"><CalendarDays size={22} aria-hidden="true"/></span></div>
         <h2>Lịch sắp tới</h2>
         {upcoming ? <><strong>{upcoming.title}</strong><p>{date(upcoming.startsAt)}</p></> : <p>Bạn chưa đặt buổi tập sắp tới. Mở lịch tuần để chọn giờ.</p>}
         {needsConfirmation && <NavLink to="/lich-pt" className="mp-link">Xác nhận buổi PT đã tập</NavLink>}
         <NavLink to={upcoming?.path || '/lich-tuan'} className="mp-link">Xem lịch tập <ArrowRight size={16} aria-hidden="true"/></NavLink>
       </section>
-      <section className="mp-card"><div className="mp-card-top"><span className="mp-icon mp-peach"><UsersRound size={22} aria-hidden="true"/></span></div>
+      <section ref={scrollScene} data-light className="mp-card"><div className="mp-card-top"><span className="mp-icon mp-peach"><UsersRound size={22} aria-hidden="true"/></span></div>
         <h2>Khám phá lớp nhóm</h2>
         {nextClass ? <><strong>{nextClass.name}</strong><p>{date(nextClass.startsAt)} · {nextClass.room.name}</p></> : <p>Chưa có lớp mới để khám phá tại chi nhánh này.</p>}
         <NavLink to="/lop-nhom" className="mp-link">Khám phá lớp <ArrowRight size={16} aria-hidden="true"/></NavLink>

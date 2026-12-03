@@ -32,3 +32,18 @@
 .mp-shortcuts a:not(.mp-cta){background:#fff;color:#184938}.mp-shortcuts .mp-cta{margin:0}
 .mp-shortcuts a:focus-visible{outline:3px solid white;outline-offset:3px}
 @media(max-width:620px){.mp-hero{min-height:0;padding:18px}.mp-shortcuts a{font-size:13px;padding:7px 9px}.mp-shortcuts{gap:6px}}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .mp-ring::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 4px, #dcfa8a 3px, transparent 4px);
+    animation: mp-orbit 2.4s var(--club-ease) both;
+  }
+
+  .mp-shortcuts a svg, .mp-nav a svg { transition: scale 180ms var(--club-ease); }
+  .mp-shortcuts a:active svg, .mp-nav a.active svg { scale: 1.12; }
+  @keyframes mp-orbit { from { rotate: -115deg; } to { rotate: 24deg; } }
+}

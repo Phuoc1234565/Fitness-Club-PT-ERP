@@ -2,6 +2,17 @@
 
 Ứng dụng tiếng Việt cho lễ tân, quản lý, PT và hội viên. Dữ liệu được lưu trong PostgreSQL. Thời gian hiển thị theo Việt Nam và tiền dùng số nguyên VND.
 
+## GĐ8 · Demo portfolio độc lập
+
+Khách có thể xem một lượt check-in, xác nhận buổi PT và đối chiếu một khoản tiền công bằng dữ liệu mẫu. Bản tĩnh chạy cả dưới thư mục con, không cần đăng nhập hay kết nối PostgreSQL.
+
+```powershell
+npm.cmd run build:showcase
+npm.cmd run preview:showcase
+```
+
+Mở [preview local](http://127.0.0.1:4178/). Thư mục phát hành là **`apps/web/showcase/dist/`**. Hướng dẫn cài từ checkout mới, kiểm thử, ảnh desktop/mobile và quy trình phát hành nằm trong [bàn giao GĐ8](docs/release-gd8.md).
+
 ## GĐ7 · Hai lối trải nghiệm
 
 Từ trang chủ, chọn **Xem demo** để theo một buổi tập qua năm bước tại `/demo`. Có thể chia sẻ đường dẫn đến từng bước, ví dụ `/demo/tien-cong`. Trang này dùng dữ liệu minh họa công khai ngay trong trình duyệt.

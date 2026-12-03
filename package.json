@@ -22,7 +22,10 @@
     "db:migrate": "node node_modules/prisma/build/index.js migrate deploy",
     "db:seed": "node node_modules/tsx/dist/cli.mjs --tsconfig apps/api/tsconfig.json apps/api/prisma/seed.ts",
     "db:portfolio": "npm run db:seed -- --portfolio",
-    "showcase": "node apps/api/dist/src/showcase-cli.js"
+    "showcase": "node apps/api/dist/src/showcase-cli.js",
+    "build:showcase": "npm run build:showcase -w @club/web",
+    "preview:showcase": "npm run preview:showcase -w @club/web",
+    "test:showcase": "node node_modules/@playwright/test/cli.js test --config tests/static/playwright.config.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",

@@ -8,6 +8,9 @@ import { api, currency, date, labels, logout, restore, type Actor,type Named,typ
 import { Brand, Button, Empty, Panel, State } from './ui';
 import { AddMember,Contracts,Training,Classes } from './operations';
 import './styles.css';
+import './motion.css';
+import { scrollScene } from './scroll-scene';
+import { PointerLight, useNavGlide } from './interactive-motion';
 import { MemberHome,MemberPortal } from './member-portal';
 const PublicHome=lazy(()=>import('./public-home'));
 const Showcase=lazy(()=>import('./showcase'));
@@ -38,7 +41,7 @@ function Overview({data,team,coach,manager}:{data:Workspace;team:boolean;coach:b
   const metrics=team ? [['Hội viên',data.members.length],['Hợp đồng hoạt động',active.length],['Lịch PT đã đặt',data.bookings.filter(b=>b.status==='BOOKED').length]] :
     coach ? [['Lịch PT đã đặt',data.bookings.filter(b=>b.status==='BOOKED').length],['Lớp sắp dạy',data.classes.length],['Buổi hoàn tất',data.bookings.filter(b=>b.status==='COMPLETED').length]] :
     [['Gói đang tập',active.length],['Buổi PT khả dụng',active.reduce((s,c)=>s+c.available,0)],['Buổi đang giữ',active.reduce((s,c)=>s+c.held,0)]];
-  return <><div className="metrics">{metrics.map(([label,value])=><div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
+  return <><div className="metrics">{metrics.map(([label,value])=><div key={label} ref={scrollScene} data-light><span>{label}</span><strong className="metric-window"><span className="metric-reading" key={value}>{value}</span></strong></div>)}</div>
   {manager && <Panel title="Buổi PT cần theo dõi">{followUp.slice(0,5).map(b=><div key={b.id} className="row"><div><b>{b.member.user.name} · {b.trainer.name}</b><p>{date(b.startsAt)}</p></div><State value={b.status}/></div>)}
     {followUp.length===0 && <Empty>Chưa có buổi vắng mặt hoặc chờ hội viên xác nhận.</Empty>}
     <NavLink to="/lich-tuan">Mở lịch tuần</NavLink></Panel>}
@@ -46,6 +49,8 @@ function Overview({data,team,coach,manager}:{data:Workspace;team:boolean;coach:b
   <Panel title="Lớp nhóm sắp tới">{data.classes.map(c=><div key={c.id} className="row"><div><b>{c.name}</b><p>{date(c.startsAt)} · {c.room.name}</p></div><span>{c._count.bookings}/{c.capacity} chỗ</span></div>)}{!data.classes.length && <Empty>Chưa có lớp trong lịch.</Empty>}</Panel></>;
 }
 function Club({actor,signOut}:{actor:Actor;signOut:()=>void}) {
+  const {pathname}=useLocation();
+  const staffNav = useNavGlide();
   const [selected,select]=useState(''),[error,setError]=useState('');
   const branches=useQuery({queryKey:['branches',actor.id],queryFn:()=>api<Named[]>('branches')});
   const branchId=selected || actor.profile?.branchId || actor.roles[0]?.branchId || branches.data?.[0]?.id || '';
@@ -86,17 +91,17 @@ function Club({actor,signOut}:{actor:Actor;signOut:()=>void}) {
   if(isMember) return <MemberPortal name={actor.name} items={items} branches={branches.data || []} branchId={branchId} chooseBranch={select} refresh={data?()=>void workspace.refetch():undefined} busy={workspace.isFetching} signOut={()=>{void logout().then(signOut).catch((e:Error)=>setError(e.message))}}>
     {error && <p className="error" role="alert">{error}</p>}
     <Routes>{items.map(i=><Route key={i.path} path={i.path} element={<>
-      <h1 className={i.path==='/tong-quan'?'mp-overview':undefined}>{i.name}</h1>
+      <h1 key={i.path} className={i.path==='/tong-quan'?'mp-overview':undefined}>{i.name}</h1>
       {i.path==='/tong-quan' && <MemberHome data={data} name={actor.name} branchName={branches.data?.find(b=>b.id===branchId)?.name}/>}
       {i.path==='/qr'?<><p className="mp-qr-note">Đưa mã này cho lễ tân khi đến phòng tập. Mã sẽ tự làm mới.</p><MemberQR demo={actor.demo}/></>:
         branches.error || workspace.error ? <div role="alert" className="error">{(branches.error || workspace.error)?.message} <Button variant="secondary" onClick={()=>branches.error?void branches.refetch():void workspace.refetch()}>Thử lại</Button></div> :
         data?(i.path==='/tong-quan'?null:screens[i.path]):<p role="status">Đang tải dữ liệu…</p>}
     </>}/>)}<Route path="*" element={<Navigate to="/tong-quan" replace/>}/></Routes>
   </MemberPortal>;
-  return <div className={'shell '+(actor.profile?'portal':'')}><aside><Brand/><nav aria-label="Điều hướng chính">{items.map(i=><NavLink end key={i.path} to={i.path}><i.icon size={19}/>{i.name}</NavLink>)}</nav><div className="identity"><CircleUserRound/><div><b>{actor.name}</b><span>{labels[roles[0] || actor.roles[0]?.role]}</span></div></div></aside><div className="work"><header><div><Building2 size={18}/><span>{actor.profile?'Cổng hội viên':'Không gian nhân viên'}</span></div><Button variant="secondary" onClick={async()=>{try{await logout();signOut()}catch(e){setError((e as Error).message)}}}><LogOut size={15}/>Đăng xuất</Button></header>
-  <main><div className="branch"><MapPin size={16}/><label>Chi nhánh <select value={branchId} onChange={e=>select(e.target.value)}>{branches.data?.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label></div>
+  return <div className={'shell '+(actor.profile?'portal':'')}><aside><Brand/><nav className="club-glide" ref={staffNav} aria-label="Điều hướng chính">{items.map(i=><NavLink end key={i.path} to={i.path}><span className="club-nav-ink" aria-hidden="true"/><i.icon size={19}/>{i.name}</NavLink>)}</nav><div className="identity"><CircleUserRound/><div><b>{actor.name}</b><span>{labels[roles[0] || actor.roles[0]?.role]}</span></div></div></aside><div className="work"><header><div><Building2 size={18}/><span>{actor.profile?'Cổng hội viên':'Không gian nhân viên'}</span></div><Button variant="secondary" onClick={async()=>{try{await logout();signOut()}catch(e){setError((e as Error).message)}}}><LogOut size={15}/>Đăng xuất</Button></header>
+  <main data-route={pathname}><div className="branch"><MapPin size={16}/><label>Chi nhánh <select value={branchId} onChange={e=>select(e.target.value)}>{branches.data?.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label></div>
   {data && <button className="reload" onClick={()=>void workspace.refetch()} disabled={workspace.isFetching}><RefreshCw size={14}/>Cập nhật</button>}{error && <p role="alert">{error}</p>}
-  <Routes>{items.map(i=><Route key={i.path} path={i.path} element={<><h1>{i.name}</h1>{branches.error || workspace.error ? <div role="alert" className="error">{(branches.error || workspace.error)?.message} <Button variant="secondary" onClick={()=>branches.error?void branches.refetch():void workspace.refetch()}>Thử lại</Button></div> : data?screens[i.path]:<p>Đang tải dữ liệu…</p>}</>}/>)}<Route path="*" element={<Navigate to="/tong-quan" replace/>}/></Routes></main></div></div>;
+  <Routes>{items.map(i=><Route key={i.path} path={i.path} element={<><h1 key={i.path}>{i.name}</h1>{branches.error || workspace.error ? <div role="alert" className="error">{(branches.error || workspace.error)?.message} <Button variant="secondary" onClick={()=>branches.error?void branches.refetch():void workspace.refetch()}>Thử lại</Button></div> : data?screens[i.path]:<p>Đang tải dữ liệu…</p>}</>}/>)}<Route path="*" element={<Navigate to="/tong-quan" replace/>}/></Routes></main></div></div>;
 }
 function App() {
   const location=useLocation();
@@ -125,7 +130,7 @@ function App() {
     <Route path="*" element={<Club key={actor.id} actor={actor} signOut={()=>{client.clear();setActor(null)}}/>}/>
   </Routes>;
 }
-createRoot(document.getElementById('root')!).render(<QueryClientProvider client={cache}><BrowserRouter><Suspense fallback={<main>Đang mở màn hình…</main>}><Routes>
+createRoot(document.getElementById('root')!).render(<QueryClientProvider client={cache}><BrowserRouter><PointerLight/><Suspense fallback={<main>Đang mở màn hình…</main>}><Routes>
   <Route path="/" element={<PublicHome/>}/>
   <Route path="/demo/*" element={<Showcase/>}/>
   <Route path="*" element={<App/>}/>

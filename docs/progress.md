@@ -105,3 +105,22 @@ README và [kịch bản demo](demo-script.md) mô tả hai lối trải nghiệ
 - Qua 3 unit, 25 kết quả integration và 14/14 Playwright trên Edge, gồm 10 ca hồi quy và 4 ca GĐ7. Trang khách qua 360, 390 và 1280 px, giữ bước khi tải lại, không gọi API từ kịch bản. Luồng mời qua HTTPS loopback dùng cookie Secure/HttpOnly, QR và WebSocket; số dư PT vẫn 10 sau check-in, còn 9 sau xác nhận, chỉ ghi một khoản 150.000 ₫ dù xác nhận lại. Webcam vật lý chưa thử.
 - Blueprint dùng thuộc tính PostgreSQL database theo tài liệu Render. Startup đối chiếu tên DB, còn lệnh cấp và thu hồi cần SHOWCASE_TARGET xác nhận riêng. Test kiểm sai đích và chặn dùng cấu hình startup để cấp hoặc thu hồi.
 - Schema không đổi. Chưa áp Blueprint, chưa provision hoặc deploy trên Render. Kiểm tra GitHub Actions theo đúng SHA của nhánh ứng viên trước khi duyệt phát hành.
+
+## GĐ8 · Demo portfolio độc lập
+
+Xuất phát từ cây sạch ở `b303c33` trên `feat/gd7-online-showcase`. Đã đọc prompt tổng quan, prompt GĐ8, README và các tài liệu nghiệp vụ, dữ liệu, demo, triển khai, Windows và phát hành GĐ7. Workspace thiếu prompt GĐ7 riêng và `AGENTS.md`. Bảng đối chiếu với mã/test GĐ7, lệnh Windows, ảnh chụp và quy trình quay lui nằm trong [bàn giao GĐ8](release-gd8.md).
+
+Entry Vite tĩnh dùng dữ liệu và khung hiển thị chung với `/demo/*`. Khách mở từng bước qua hash, xem số dư sau check-in, xác nhận PT, đối chiếu tiền công rồi thử hàng chờ Yoga. Màn check-in đặt số dư 10/10 vào phần nổi bật và giữ giờ vào cửa ở dòng chi tiết. CI có job riêng cho bản tĩnh. Bản phát hành mời tiếp tục theo [GĐ7](release-gd7.md).
+
+| Kiểm tra tại máy | Kết quả |
+| --- | --- |
+| Build tĩnh từ nguồn sạch | `npm.cmd ci --offline --ignore-scripts --workspace @club/web` và `npm.cmd run build:showcase` qua với Node 24.21.0, npm 11.19.0. Không có .env, Prisma Client hoặc dependency backend cần cho build. Cả bốn tệp đầu ra trùng từng byte với bản build ở workspace. |
+| `npm.cmd run test:showcase` | 4/4 trên Edge. Đủ năm bước, nhánh Yoga, 360/390/1280 px, keyboard, deep link dưới thư mục con, reload, lịch sử, bước sai, reduced motion. Bộ giám sát ghi nhận 0 request ngoài danh sách asset/trang, 0 WebSocket, 0 lần đọc/ghi cookie qua JavaScript và 0 lỗi console/page. |
+| Rà output | Một HTML, một JS, một CSS và favicon. Đã rà source map, URL backend, tài khoản mời và giá trị cấu hình riêng. Đã chụp desktop và mobile từ bản preview. |
+| `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build` | Đều qua. Rollup cảnh báo chú thích của Zod và kích thước chunk dashboard khi build full-stack. |
+| `npm.cmd test` | 3 unit và 25 kết quả integration qua trên PostgreSQL 16 biệt lập, gồm bài GĐ7 cấp và thu hồi lời mời. |
+| `npm.cmd run test:e2e` full-stack | 13/14 qua. Ba viewport của `/demo` đều đạt. Ở bài lời mời, mở `/hop-dong` rồi reload ngay trả về đăng nhập. Lỗi lặp lại khi chạy riêng `npm.cmd run test:e2e -- showcase.spec.ts` và trên bản sao GĐ8 sạch. |
+| Đối chứng lời mời | Bản sao nguyên commit GĐ7 `b303c33` qua 4/4 trong lần đối chứng. Một bài chẩn đoán riêng trên GĐ8 đợi thấy số dư 10/10 **trước** khi reload, sau đó giữ mọi phép kiểm gốc và qua toàn bộ luồng QR, xác nhận, 9/10 và tiền công. Repo giữ nguyên bài kiểm GĐ7. Nguyên nhân của khác biệt khi reload tức thì chưa được xác định. |
+| Git | `git diff --check` và kiểm diff staged qua. Thay đổi nằm trên `feat/gd8-static-showcase`. Nhánh phát triển có thể chia sẻ để review. Nghiệm thu phát hành còn chờ xử lý ca reload lời mời. |
+
+Đã build và test tại máy. Preview tĩnh chạy ở [localhost:4178](http://127.0.0.1:4178/). Chưa phát hành.
