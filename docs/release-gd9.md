@@ -4,6 +4,8 @@
 
 ## Build và preview trên Windows
 
+Ứng viên đã đóng gói từ `f6ee43ef807a50fd48db9dc88a1152eb4a20499b`. File bàn giao `Nhip-Club-GD9-f6ee43e.zip` chứa thư mục `site/`, manifest SHA-256 và biên bản nghiệm thu. Có thể kiểm lại bản lưu bằng `Get-FileHash .\Nhip-Club-GD9-f6ee43e.zip` rồi đối chiếu với [ma trận GĐ9](progress.md#gđ9--nghiệm-thu-phiên-và-demo-tĩnh).
+
 Từ gốc một checkout sạch, dùng Node 24 và npm 11. Trên checkout chỉ dành cho frontend, chạy:
 
 ```powershell

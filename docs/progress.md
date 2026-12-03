@@ -153,4 +153,19 @@ Trong một lượt Edge thành công, tính từ login 201, `/me` trả 200 ở
 
 Đã thêm kiểm thử lặp, lỗi kết nối, hết hạn phiên và mốc thời gian tùy chọn theo danh sách endpoint cố định. Bản tĩnh dùng entry, dữ liệu mẫu và chuyển động GĐ8. Đã kiểm màu từ stylesheet: chữ chính/nền 12,18:1, nhãn “Demo portfolio”/nền 6,05:1, nhãn chi tiết/nền trắng 6,60:1, chữ/nút lime 10,94:1, viền focus/trạng thái bước đang chọn 3,50:1.
 
+### Ma trận nghiệm thu GĐ9
+
+Các dòng sau dùng cây mã nguồn ứng viên `f6ee43ef807a50fd48db9dc88a1152eb4a20499b` và môi trường Windows mô tả ở trên. Mỗi suite nghiệp vụ có DB và chứng chỉ riêng khi chạy HTTPS. Mỗi ca lặp dùng một context trình duyệt mới. Ca kiểm lỗi 503 tại refresh dùng nhánh fetch trực tiếp, ca 503 tại `/me` và ca reload lặp dùng SharedWorker.
+
+| Môi trường | Lệnh | Kết quả |
+| --- | --- | --- |
+| Windows | `npm.cmd run lint`, `npm.cmd run typecheck`, `npm.cmd run build` | Cả ba qua. Build full-stack có cảnh báo Rollup về chú thích của Zod và chunk trên 500 kB. |
+| Windows, PostgreSQL 16 | `npm.cmd test` | 3/3 unit và 25/25 kết quả integration. Có kiểm sai cơ sở của quầy, PT, hội viên, Yoga và thu hồi lời mời. |
+| Windows Edge và Chrome, headless | `npm.cmd run test:e2e -- session-restore.spec.ts --repeat-each=5` | Edge 15/15, Chrome 15/15. Mỗi browser có 5 lượt tải lại ba lần liên tiếp, giữ đúng hợp đồng và 10/10, sau đó từ chối phiên hết hạn. Hai ca 503 đều khôi phục đúng hợp đồng khi bấm Thử lại. |
+| Windows Chrome, headless | `npm.cmd run test:e2e -- showcase.spec.ts` | 4/4. Ba viewport khách, cookie đúng thuộc tính và path, QR, 10/10 sau check-in, 9/10 sau xác nhận, một khoản 150.000 ₫, đăng xuất. |
+| Windows Edge, headless | `npm.cmd run test:e2e` | **17/17** trong một lượt đầy đủ, exit 0. Hai lượt trước trên cùng cây mã dừng sớm ở hai ca khác nhau: 4 qua rồi timeout camera giả ở `demo.spec.ts`, và 3 qua rồi timeout khi chờ tên hội viên mới ở `day-pass-counter.spec.ts`. Hai ca đều qua ở lượt cuối với fixture mới và cùng timeout, retries 0. Chưa xác định nguyên nhân hai timeout. |
+| Windows Edge, static preview | `npm.cmd run test:showcase` và `scripts/package-showcase.ps1 -Revision f6ee43e -Offline` | 8/8 ở workspace và 8/8 ở Git tree sạch. Root và thư mục con qua kiểm hash trực tiếp, reload, lịch sử, keyboard, kích thước, reduced motion, request và console. |
+
+Ứng viên tĩnh có 4 tệp. SHA-256 từng tệp khớp giữa gói ZIP đã giải nén và preview thực trên cổng 4178. SHA-256 của ZIP bàn giao `Nhip-Club-GD9-f6ee43e.zip` là `039bf1d6e17a5b47921a3cd29e71050c90b45ee57fa2037eb4dd13bf14e0248f`. Phần tĩnh sẵn sàng cho Phước duyệt. Bản đăng nhập đạt phạm vi nghiệm thu Windows nêu trên. Linux GĐ9 chưa chạy tại máy (WSL chỉ có docker-desktop). Chưa kiểm tải lại liên tiếp trên browser thiếu SharedWorker. Webcam vật lý và smoke trên host public chờ bước duyệt riêng.
+
 Xem [cách build, kiểm thử, đóng gói và duyệt GĐ9](release-gd9.md), [biên bản GĐ8](release-gd8.md) và [bước xác nhận trên preview local](http://127.0.0.1:4178/#/xac-nhan).

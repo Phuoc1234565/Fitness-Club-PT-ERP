@@ -4,6 +4,8 @@
 
 ## GĐ9 · Ứng viên demo và kiểm tra tải lại phiên
 
+Ứng viên `f6ee43e` chuyển refresh sang SharedWorker cùng origin để request tiếp tục qua lần tải lại. Kiểm thử Edge full-stack qua 17/17 ở lượt cuối. Ma trận lỗi kết nối, tải lại và hết hạn phiên qua 15/15 trên mỗi trình duyệt Edge và Chrome. Demo tĩnh qua 8/8 từ bản build sạch. Các lượt dừng sớm và phạm vi chưa thử được ghi trong biên bản tiến độ.
+
 Để xem ứng viên tĩnh trên Windows, chạy `npm.cmd run build:showcase` và `npm.cmd run preview:showcase`, rồi mở [bước hội viên xác nhận](http://127.0.0.1:4178/#/xac-nhan). Quy trình đóng gói theo SHA, thẻ portfolio và cách quay lui nằm trong [bàn giao GĐ9](docs/release-gd9.md). Kịch bản và phạm vi GĐ8 nằm trong [bàn giao GĐ8](docs/release-gd8.md).
 
 Để tái kiểm phiên trên PostgreSQL test riêng, chạy `npm.cmd run test:e2e -- showcase.spec.ts` cho ca gốc và `npm.cmd run test:e2e -- session-restore.spec.ts` cho ca tải lại liên tiếp, hết hạn và lỗi kết nối. Xem [kết quả theo môi trường](docs/progress.md#gđ9--nghiệm-thu-phiên-và-demo-tĩnh).
