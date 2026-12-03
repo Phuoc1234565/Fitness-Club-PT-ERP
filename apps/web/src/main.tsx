@@ -116,7 +116,7 @@ function App() {
     return ()=>{active=false;window.removeEventListener('club-signed-out',clear)};
   },[client,attempt]);
   if(error)return <main role="alert">{error} <Button onClick={()=>retry(attempt+1)}>Thử lại</Button></main>;
-  if(actor===undefined)return <main>Đang mở câu lạc bộ…</main>;
+  if(actor===undefined)return <main role="status">Đang khôi phục phiên…</main>;
   if(!actor)return location.pathname==='/dang-nhap'
     ? <SignIn onSuccess={a=>{client.clear();setActor(a)}}/>
     : <Navigate to="/dang-nhap" replace state={{next:location.pathname+location.search}}/>;

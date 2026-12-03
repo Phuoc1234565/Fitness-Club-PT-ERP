@@ -2,6 +2,12 @@
 
 Ứng dụng tiếng Việt cho lễ tân, quản lý, PT và hội viên. Dữ liệu được lưu trong PostgreSQL. Thời gian hiển thị theo Việt Nam và tiền dùng số nguyên VND.
 
+## GĐ9 · Ứng viên demo và kiểm tra tải lại phiên
+
+Để xem ứng viên tĩnh trên Windows, chạy `npm.cmd run build:showcase` và `npm.cmd run preview:showcase`, rồi mở [bước hội viên xác nhận](http://127.0.0.1:4178/#/xac-nhan). Quy trình đóng gói theo SHA, thẻ portfolio và cách quay lui nằm trong [bàn giao GĐ9](docs/release-gd9.md). Kịch bản và phạm vi GĐ8 nằm trong [bàn giao GĐ8](docs/release-gd8.md).
+
+Để tái kiểm phiên trên PostgreSQL test riêng, chạy `npm.cmd run test:e2e -- showcase.spec.ts` cho ca gốc và `npm.cmd run test:e2e -- session-restore.spec.ts` cho ca tải lại liên tiếp, hết hạn và lỗi kết nối. Xem [kết quả theo môi trường](docs/progress.md#gđ9--nghiệm-thu-phiên-và-demo-tĩnh).
+
 ## GĐ8 · Demo portfolio độc lập
 
 Khách có thể xem một lượt check-in, xác nhận buổi PT và đối chiếu một khoản tiền công bằng dữ liệu mẫu. Bản tĩnh chạy cả dưới thư mục con, không cần đăng nhập hay kết nối PostgreSQL.

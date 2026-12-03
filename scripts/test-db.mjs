@@ -25,7 +25,7 @@ if (!suite && ['integration','e2e'].includes(mode)) {
 if(!['integration','e2e'].includes(mode)) throw new Error('Chọn integration hoặc e2e.');
 if(!process.env.TEST_ADMIN_URL) throw new Error('Cần TEST_ADMIN_URL trỏ tới PostgreSQL test có quyền tạo DB.');
 const adminUrl=new URL(process.env.TEST_ADMIN_URL);
-const invited=['invites.test.ts','showcase.spec.ts'].includes(suite);
+const invited=['invites.test.ts','showcase.spec.ts','session-restore.spec.ts'].includes(suite);
 const name=(invited?'nhip_gd7_test_':'fitness_test_')+randomUUID().replaceAll('-','');
 const url=new URL(adminUrl);url.pathname='/'+name;
 async function freePort() {
@@ -95,7 +95,8 @@ try{
     await run(['--import','tsx','--test','tests/'+suite]);
   }else{
     if(!invited)await serve(['../../node_modules/vite/bin/vite.js','--host','127.0.0.1','--port',String(webPort),'--strictPort'],env.WEB_ORIGIN,'apps/web');
-    await run(['node_modules/@playwright/test/cli.js','test',suite]);
+    const options=process.argv.slice(4).filter(arg=>arg!=='--compiled');
+    await run(['node_modules/@playwright/test/cli.js','test',suite,...options]);
   }
 }finally{
   for(const s of servers)s.child.kill();

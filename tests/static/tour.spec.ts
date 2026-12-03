@@ -24,6 +24,7 @@ const test = base.extend<{ monitor: void }>({
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     page.on('response', response => { if (!response.ok()) errors.push(String(response.status()) + ' ' + response.url()); });
     await use();
+    expect(await context.cookies()).toHaveLength(0);
     expect(errors).toEqual([]);
   }, { auto: true }],
 });
@@ -99,6 +100,9 @@ test('Chia sẻ bước, tải lại, lịch sử, bước sai và giảm chuy�
   await expect(heading).toBeVisible();
   await page.goForward();
   await expect(page.getByRole('heading', { name: 'Xác nhận đã tập' })).toBeVisible();
+  await page.goto('./#/xac-nhan');
+  await page.reload();
+  await expect(page.getByText('9/10 buổi', { exact: true })).toBeVisible();
   await page.goto('./#/buoc-khong-co');
   await expect(page.getByRole('heading', { name: 'Không tìm thấy bước này' })).toBeVisible();
   await page.getByRole('link', { name: 'Về đầu kịch bản' }).click();

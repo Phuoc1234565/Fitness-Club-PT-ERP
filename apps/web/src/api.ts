@@ -1,3 +1,5 @@
+import { requestRefresh } from './refresh-request';
+
 export type Role = 'SUPER_ADMIN'|'BRANCH_MANAGER'|'SALES'|'TRAINER'|'MEMBER';
 export type Actor = {id:string;name:string;roles:{role:Role;branchId:string}[];profile:{id:string;branchId:string}|null;demo:boolean};
 export type Named = {id:string;name:string};
@@ -20,22 +22,54 @@ async function request(path:string,body?:unknown,token=access) {
   return fetch('/api/v1/'+path,{method:body===undefined?'GET':'POST',credentials:'same-origin',
     headers:{...(body===undefined?{}:{'Content-Type':'application/json'}),...(token?{Authorization:'Bearer '+token}:{})},body:body===undefined?undefined:JSON.stringify(body)});
 }
+function refreshAcrossNavigation(): Promise<string> {
+  if (typeof SharedWorker === 'undefined') return requestRefresh();
+  return new Promise((resolve, reject) => {
+    const worker = new SharedWorker(new URL('./refresh.worker.ts', import.meta.url), {
+      type: 'module', extendedLifetime: true,
+    } as WorkerOptions);
+    const fail = () => {
+      worker.port.close();
+      reject(new Error('Không kết nối được máy chủ.'));
+    };
+    worker.onerror = fail;
+    worker.port.onmessageerror = fail;
+    worker.port.onmessage = ({ data }) => {
+      if (typeof data?.accessToken !== 'string') return fail();
+      worker.port.close();
+      resolve(data.accessToken);
+    };
+    worker.port.postMessage('refresh');
+  });
+}
 async function refresh() {
-  if (!pending) pending=request('auth/refresh',{},'').then(async r=>{
-    access=r.ok?(await r.json()).accessToken:'';return !!access;
+  if (!pending) pending=refreshAcrossNavigation().then(token=>{
+    access=token;
+    return !!access;
   }).finally(()=>{pending=undefined});
   return pending;
 }
 async function read<T>(r:Response):Promise<T> {
   const json=await r.json().catch(()=>({message:'Không thể kết nối với API.'}));
+  if (r.status===401) throw new SessionRejected(json.message || 'Vui lòng đăng nhập lại.');
   if (!r.ok) throw new Error(json.message || 'Yêu cầu thất bại.');
   return json;
 }
+class SessionRejected extends Error {}
 export async function login(email:string,password:string) {
   access=(await read<{accessToken:string}>(await request('auth/login',{email,password},''))).accessToken;
 }
 export async function logout() { await read(await request('auth/logout',{}));access=''; }
-export async function restore() {return await refresh()? api<Actor>('me'):null;}
+export async function restore() {
+  if (!await refresh()) return null;
+  try {
+    return await api<Actor>('me');
+  } catch (error) {
+    if (!(error instanceof SessionRejected)) throw error;
+    access='';
+    return null;
+  }
+}
 export async function api<T>(path:string,body?:unknown):Promise<T> {
   const initial=access;
   let r=await request(path,body);

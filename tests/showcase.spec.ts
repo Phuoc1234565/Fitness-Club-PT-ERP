@@ -1,6 +1,7 @@
 import {expect,test,type Page} from '@playwright/test';
 import {scanDisplayedQr} from './qr-camera';
 import {call} from './helpers';
+import {observeSession} from './session-timeline';
 
 for(const width of [360,390,1280]){
   test('Khách xem toàn bộ kịch bản bằng bàn phím, '+width+' px',async({page})=>{
@@ -49,9 +50,11 @@ test('Lời mời trên bản build cùng origin dùng QR và xác nhận PT sau
   const [member,desk,coach,manager]=await Promise.all([390,1280,1280,1280].map(width=>
     browser.newPage({baseURL:process.env.WEB_ORIGIN,viewport:{width,height:840}})));
   try{
+    observeSession(member);
     await Promise.all([loginInvite(member,'member'),loginInvite(desk,'desk'),loginInvite(coach,'trainer'),loginInvite(manager,'manager')]);
     const refresh=(await member.context().cookies()).find(c=>c.name==='club_refresh');
     expect(refresh?.secure).toBe(true);expect(refresh?.httpOnly).toBe(true);expect(refresh?.sameSite).toBe('Strict');
+    expect(refresh?.path).toBe('/api/v1/auth');
     await member.goto('/hop-dong');await member.reload();
     await expect(member.getByText(/Còn 10\/10 buổi/)).toBeVisible();
     const connected=desk.waitForEvent('websocket',{predicate:s=>new URL(s.url()).pathname.startsWith('/api/socket.io')}).then(async socket=>{

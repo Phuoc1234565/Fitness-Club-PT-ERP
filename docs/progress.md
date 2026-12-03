@@ -124,3 +124,33 @@ Entry Vite tĩnh dùng dữ liệu và khung hiển thị chung với `/demo/*`.
 | Git | `git diff --check` và kiểm diff staged qua. Thay đổi nằm trên `feat/gd8-static-showcase`. Nhánh phát triển có thể chia sẻ để review. Nghiệm thu phát hành còn chờ xử lý ca reload lời mời. |
 
 Đã build và test tại máy. Preview tĩnh chạy ở [localhost:4178](http://127.0.0.1:4178/). Chưa phát hành.
+
+## GĐ9 · Nghiệm thu phiên và demo tĩnh
+
+Ngày 03/12/2026, checkout ban đầu sạch, `main`, `origin/main` và nhánh GĐ8 cùng ở `eda6109fbe56e6ef47db207dbccfcbfe567d75a4`, sau GĐ7 `b303c33`. Nhánh làm việc là `feat/gd9-release-readiness`. Đã đối chiếu prompt GĐ9, super prompt tổng quan, README, progress, domain-rules, data-model, demo-script, deployment, portfolio-windows và hai bàn giao GĐ7/GĐ8. Không tìm thấy AGENTS.md trong repo hoặc prompt GĐ8 riêng trong repo và hai thư mục tải xuống đã kiểm.
+
+### Đối chứng trên GĐ8
+
+Windows, Node 24.21.0, npm 11.19.0, PostgreSQL 16 riêng trên loopback, Edge 158.0.4370.45 và Chrome 158.0.8127.89 headless. Mỗi lượt nguyên trạng dùng DB mới, chứng chỉ HTTPS tạm, bốn context đăng nhập riêng và retries bằng 0.
+
+| Môi trường | Lệnh hoặc phép kiểm | Kết quả | SHA nguồn |
+| --- | --- | --- | --- |
+| GitHub Actions, Ubuntu | `showcase`, `verify` | Run lịch sử thành công. [GitHub Actions #6](https://github.com/Phuoc1234565/Fitness-Club-PT-ERP/actions/runs/47062524637) | `eda6109` |
+| Windows Edge | `npm.cmd run test:e2e -- showcase.spec.ts` × 5 | 5/5 lượt qua cả bốn ca. Hội viên vào thẳng hợp đồng, reload ngay, xem đủ 10/10, quét QR và xác nhận PT. | `eda6109` |
+| Windows Chrome | Cùng lệnh và fixture × 5 | 15/15 ca khách qua. Cả 5 ca bốn người dừng khi chờ tiêu đề Tổng quan sau đăng nhập, trước bước reload. | `eda6109` |
+| Windows Chrome, chẩn đoán | Chỉ đăng nhập hội viên, giữ nguyên `goto('/hop-dong'); reload()`, lặp 5 context mới | 5/5 thấy 10/10. Lượt này chỉ đo phần hội viên. | bản sao `eda6109` có quan sát |
+| Windows Edge, chẩn đoán | Ép riêng phản hồi refresh thành 503 | GĐ8 hiển thị form đăng nhập và thiếu nút thử lại. Trong cùng suite, ca ba lần reload và hết hạn phiên qua. | bản sao `eda6109` có quan sát |
+
+Trong một lượt Edge thành công, tính từ login 201, `/me` trả 200 ở +14 ms và `/hop-dong` trả 200 ở +710 ms. Request refresh bắt đầu ở +840 ms rồi bị hủy ở +841 ms. Trang mới gửi refresh ở +872 ms, nhận 201 ở +889 ms và `/me` trả 200 ở +896 ms. Cookie đến endpoint đúng phạm vi qua HTTPS với Secure, HttpOnly và SameSite Strict.
+
+### Thay đổi GĐ9
+
+**Tái hiện.** Với ba lần reload liên tiếp và request refresh còn phụ thuộc vào document, 3/5 lượt Edge và 5/5 lượt Chrome mất phiên trước khi đến bước cố ý làm hết hạn. Trên bản sao có quan sát server, Edge tái hiện 3/5 lượt. Cả ba đều ghi nhận refresh token đã dùng. Trong một lượt, sau request bị hủy ở 2.170 ms, server nhận lại credential đã rotation khoảng 57 ms sau lần thấy credential còn hiệu lực. Trình duyệt nhận 401 ở 2.273 ms. Khóa trong giao dịch và quy tắc dùng lại khiến server thu hồi cả họ phiên. Đây là nguyên nhân đã quan sát của ca reload liên tiếp. Biên bản cũ về một lần reload thiếu log server để xác định cùng nguyên nhân.
+
+**Sửa luồng refresh.** Trang có đăng nhập dùng SharedWorker cùng origin để thực hiện request refresh đang dở qua lần thay document. Các trang dùng chung promise đang chạy. Worker chỉ giữ kết quả trong bộ nhớ đến khi gửi lại cho trang. Lượt sau vẫn xác minh với API và `/me`. Trình duyệt thiếu SharedWorker dùng fetch với `keepalive`. Bản tĩnh và route khách tiếp tục dùng entry riêng. [Vòng đời SharedWorker](https://html.spec.whatwg.org/multipage/workers.html)
+
+**Xử lý lỗi.** Frontend GĐ8 coi mọi phản hồi refresh ngoài 2xx là mất phiên. GĐ9 dùng 401 để nhận biết phiên bị từ chối. Trong lúc xác minh, trang bảo vệ hiển thị trạng thái đang khôi phục. Khi mất kết nối hoặc gặp 503, người dùng ở lại đường dẫn để thử lại. Quy trình rotation, kiểm origin, kiểm quyền, schema và dữ liệu nghiệp vụ tiếp tục dùng mã GĐ8.
+
+Đã thêm kiểm thử lặp, lỗi kết nối, hết hạn phiên và mốc thời gian tùy chọn theo danh sách endpoint cố định. Bản tĩnh dùng entry, dữ liệu mẫu và chuyển động GĐ8. Đã kiểm màu từ stylesheet: chữ chính/nền 12,18:1, nhãn “Demo portfolio”/nền 6,05:1, nhãn chi tiết/nền trắng 6,60:1, chữ/nút lime 10,94:1, viền focus/trạng thái bước đang chọn 3,50:1.
+
+Xem [cách build, kiểm thử, đóng gói và duyệt GĐ9](release-gd9.md), [biên bản GĐ8](release-gd8.md) và [bước xác nhận trên preview local](http://127.0.0.1:4178/#/xac-nhan).
