@@ -1,0 +1,16 @@
+{
+  "uid": "nhip-security",
+  "title": "Nhịp Club · Bảo mật lab",
+  "schemaVersion": 39,
+  "refresh": "15s",
+  "time": {"from": "now-15m", "to": "now"},
+  "panels": [{
+    "id": 1,
+    "title": "Đăng nhập bị từ chối trong 5 phút (ngưỡng cảnh báo ≥ 5)",
+    "type": "timeseries",
+    "datasource": {"type": "prometheus", "uid": "nhip-lab"},
+    "targets": [{"refId": "A", "expr": "max(nhip_login_failures_5m{job=\"nhip-lab\"})", "legendFormat": "Số lần bị từ chối"}],
+    "fieldConfig": {"defaults": {"min": 0, "decimals": 0, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 5}]}, "custom": {"thresholdsStyle": {"mode": "line"}}}},
+    "gridPos": {"h": 10, "w": 24, "x": 0, "y": 0}
+  }]
+}

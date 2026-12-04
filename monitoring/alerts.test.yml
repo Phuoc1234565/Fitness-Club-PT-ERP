@@ -1,0 +1,16 @@
+rule_files: [alerts.yml]
+evaluation_interval: 15s
+tests:
+  - interval: 15s
+    input_series:
+      - series: 'nhip_login_failures_5m{job="nhip-lab"}'
+        values: '0 2 4 5 7 1'
+    alert_rule_test:
+      - {eval_time: 30s, alertname: NhipLabLoginFailures, exp_alerts: []}
+      - eval_time: 1m
+        alertname: NhipLabLoginFailures
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations:
+              summary: Five or more rejected logins in five minutes on the test API.
+      - {eval_time: 1m15s, alertname: NhipLabLoginFailures, exp_alerts: []}

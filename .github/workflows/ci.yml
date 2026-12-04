@@ -3,6 +3,18 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan Git history with redaction
+        run: docker run --rm -v "$PWD:/repo:ro" -w /repo -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo zricethezav/gitleaks:v8.24.3 git --log-opts=--all --redact=100 --no-banner .
+      - name: Verify synthetic alert cases
+        run: docker run --rm -v "$PWD/monitoring:/rules:ro" -w /rules --entrypoint /bin/promtool prom/prometheus:v3.5.0 test rules alerts.test.yml
   showcase:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -44,5 +56,29 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
+      - name: Use backup tools from the PostgreSQL test image
+        env:
+          CI_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          image="$(docker inspect --format '{{.Image}}' "$CI_POSTGRES_CONTAINER")"
+          tools="$(mktemp -d "$RUNNER_TEMP/pg16-tools.XXXXXX")"
+          scratch="$(mktemp -d "$RUNNER_TEMP/pg16-archive.XXXXXX")"
+          for tool in pg_dump pg_restore; do
+            cat > "$tools/$tool" <<'SCRIPT'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          tool="${0##*/}"
+          case "$tool" in pg_dump|pg_restore) ;; *) exit 2 ;; esac
+          exec docker run --rm --network host --user "$(id -u):$(id -g)" \
+            --env PGPASSWORD --mount "type=bind,source=$RECOVERY_SCRATCH,target=$RECOVERY_SCRATCH" \
+            --entrypoint "$tool" "$RECOVERY_IMAGE" "$@"
+          SCRIPT
+            chmod +x "$tools/$tool"
+          done
+          export RECOVERY_IMAGE="$image" RECOVERY_SCRATCH="$scratch" TMPDIR="$scratch"
+          export PATH="$tools:$PATH"
+          pg_dump --version | grep -E 'PostgreSQL\) 16\.'
+          pg_restore --version | grep -E 'PostgreSQL\) 16\.'
+          npm run test:recovery
       - run: npx --no-install playwright install --with-deps chromium
       - run: npm run test:e2e

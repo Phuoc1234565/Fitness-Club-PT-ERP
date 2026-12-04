@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {call,signIn} from './helpers';
+import {Database} from '../apps/api/src/db';
 
-test('InBody và giáo án chỉ chủ hồ sơ và PT được phân công mới đọc được',async()=>{
+test('InBody và giáo án chỉ chủ hồ sơ và PT được phân công mới đọc được',async t=>{
   const [manager,sales,admin,member,other,trainer]=await Promise.all(['manager','sales','admin','member','member2','trainer'].map(signIn));
   const p=(await call('me',member)).data.profile;
   const trainerId=(await call('me',trainer)).data.id;
@@ -24,4 +25,10 @@ test('InBody và giáo án chỉ chủ hồ sơ và PT được phân công mớ
   assert.equal((await call('progress/assignments',manager,{...assignment,enabled:false})).status,201);
   assert.equal((await call('progress'+params,trainer)).status,403);
   assert.equal((await call('progress'+params,member)).status,200);
+  const db=new Database();
+  t.after(()=>db.$disconnect());
+  const userId=(await call('me',member)).data.id;
+  await db.roleAssignment.delete({where:{userId_branchId_role:{userId,branchId:p.branchId,role:'MEMBER'}}});
+  assert.equal((await call('me',member)).data.profile,null);
+  assert.equal((await call('progress'+params,member)).status,403);
 });

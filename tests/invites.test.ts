@@ -61,10 +61,37 @@ test('Cấp, nạp lại và thu hồi lời mời trên database cách ly',asyn
   const again=cli(['provision']);
   assert.equal(again.status,0);assert.match(again.stdout,/DB GĐ7 trống mới/);
   assert.ok(history===await snapshot(),'Ca khác hoặc lịch sử lớp đã thay đổi.');
-  assert.equal(cli(['revoke','guest']).status,0);
+  const drillStart=performance.now();
+  const timeline=(step:string)=>t.diagnostic('T+'+Math.round(performance.now()-drillStart)+' ms · '+step);
+  const denied=await call('auth/login','',{email:'guest@invite.example',password:'invalid-lab-input'});
+  assert.equal(denied.status,401);
+  const failure=await db.auditLog.findFirstOrThrow({where:{requestId:denied.headers.get('x-request-id')!}});
+  assert.deepEqual([failure.action,failure.outcome,failure.reason,failure.actorId,failure.resourceId],
+    ['LOGIN_FAILED','denied',null,null,null]);
+  timeline('401 và sự kiện LOGIN_FAILED khớp request ID');
+  const guestLogin=await login('guest');
+  const cookie=guestLogin.headers.getSetCookie()[0].split(';')[0];
+  const refresh=()=>fetch(process.env.WEB_ORIGIN+'/api/v1/auth/refresh',{method:'POST',headers:{origin:process.env.WEB_ORIGIN!,cookie}});
+  const revocation=cli(['revoke','guest']);
+  assert.equal(revocation.status,0);
+  const revokeEvent=await db.auditLog.findFirstOrThrow({where:{action:'INVITE_REVOKED'}});
+  assert.equal(revokeEvent.outcome,'success');
+  assert.ok(revokeEvent.requestId && revocation.stdout.includes(revokeEvent.requestId));
+  assert.equal(revokeEvent.resourceId,(await db.user.findUniqueOrThrow({where:{email:'guest@invite.example'}})).id);
+  timeline('CLI thu hồi guest và ghi audit trong cùng giao dịch');
   assert.equal((await call('me',guest)).status,401);
+  assert.equal((await refresh()).status,401);
   assert.equal((await login('guest')).status,401);
   assert.equal(cli(['provision']).status,0);
   assert.equal((await login('guest')).status,401);
   assert.equal((await call('me',member)).status,200);
+  timeline('Guest access/refresh/đăng nhập bị từ chối, phiên member trả 200');
+  const otherFamily=await login('member');
+  const logout=await fetch(process.env.WEB_ORIGIN+'/api/v1/auth/logout',{method:'POST',
+    headers:{origin:process.env.WEB_ORIGIN!,cookie:otherFamily.headers.getSetCookie()[0].split(';')[0]}});
+  assert.equal(logout.status,201);
+  assert.equal((await call('me',otherFamily.data.accessToken)).status,401);
+  assert.equal((await call('me',member)).status,200);
+  const ended=await db.auditLog.findFirstOrThrow({where:{requestId:logout.headers.get('x-request-id')!}});
+  assert.deepEqual([ended.action,ended.outcome,ended.reason],['SESSION_REVOKED','success','logout']);
 });

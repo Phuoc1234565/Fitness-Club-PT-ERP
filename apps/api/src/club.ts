@@ -63,12 +63,13 @@ export class ClubService {
     }))};
   }
 
-  async createMember(actor:Actor,raw:unknown){
+  async createMember(actor:Actor,raw:unknown,requestId:string){
     const {branchId,name,email,password}=memberInput.parse(raw);
     requireRoles(actor,branchId,staff);
     const passwordHash=await hash(password,12);
     return this.db.$transaction(async tx=>{
       const user=await tx.user.create({data:{name,email,passwordHash}});
+      await tx.$executeRaw`SELECT set_config('club.request_id', ${requestId}, true), set_config('club.actor_id', ${actor.id}, true)`;
       await tx.roleAssignment.create({data:{userId:user.id,branchId,role:'MEMBER'}});
       const attendee=await tx.memberProfile.create({data:{branchId,userId:user.id},select:{id:true,user:{select:{name:true,email:true}}}});
       await audit(tx,actor,branchId,'MEMBER_CREATED',attendee.id);

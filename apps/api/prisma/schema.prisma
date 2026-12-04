@@ -407,13 +407,16 @@ model AuditLog {
   id String @id @default(uuid())
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
-  actorId String
-  branchId String
+  actorId String?
+  branchId String?
+  requestId String? @db.Uuid
+  outcome String?
   action String
-  resourceId String
-  actor User @relation(fields: [actorId], references: [id])
-  branch Branch @relation(fields: [branchId], references: [id])
+  resourceId String?
+  actor User? @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  branch Branch? @relation(fields: [branchId], references: [id], onDelete: Restrict)
   @@index([branchId, createdAt])
+  @@index([action, createdAt])
 }
 
 
