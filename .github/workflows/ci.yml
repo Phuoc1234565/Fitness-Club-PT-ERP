@@ -3,6 +3,18 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan Git history with redaction
+        run: docker run --rm -v "$PWD:/repo:ro" -w /repo -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo zricethezav/gitleaks:v8.24.3 git --log-opts=--all --redact=100 --no-banner .
+      - name: Verify synthetic alert cases
+        run: docker run --rm -v "$PWD/monitoring:/rules:ro" -w /rules --entrypoint /bin/promtool prom/prometheus:v3.5.0 test rules alerts.test.yml
   showcase:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -44,5 +56,6 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
+      - run: npm run test:recovery
       - run: npx --no-install playwright install --with-deps chromium
       - run: npm run test:e2e

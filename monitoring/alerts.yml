@@ -1,0 +1,9 @@
+groups:
+  - name: club-security
+    rules:
+      - alert: NhipLabLoginFailures
+        expr: max(nhip_login_failures_5m{job="nhip-lab"}) >= 5
+        labels:
+          severity: warning
+        annotations:
+          summary: Five or more rejected logins in five minutes on the test API.

@@ -169,3 +169,9 @@ Các dòng sau dùng cây mã nguồn ứng viên `f6ee43ef807a50fd48db9dc88a115
 Ứng viên tĩnh có 4 tệp. SHA-256 từng tệp khớp giữa gói ZIP đã giải nén và preview thực trên cổng 4178. SHA-256 của ZIP bàn giao `Nhip-Club-GD9-f6ee43e.zip` là `039bf1d6e17a5b47921a3cd29e71050c90b45ee57fa2037eb4dd13bf14e0248f`. Phần tĩnh sẵn sàng cho Phước duyệt. Bản đăng nhập đạt phạm vi nghiệm thu Windows nêu trên. Linux GĐ9 chưa chạy tại máy (WSL chỉ có docker-desktop). Chưa kiểm tải lại liên tiếp trên browser thiếu SharedWorker. Webcam vật lý và smoke trên host public chờ bước duyệt riêng.
 
 Xem [cách build, kiểm thử, đóng gói và duyệt GĐ9](release-gd9.md), [biên bản GĐ8](release-gd8.md) và [bước xác nhận trên preview local](http://127.0.0.1:4178/#/xac-nhan).
+
+## GĐ10 · Bảo mật và phục hồi
+
+Trên nền GĐ9 `24bd637`, đã kiểm quyền phía Nest, bổ sung audit bảo mật và kiểm Gitleaks, chạy cảnh báo Prometheus và dashboard Grafana trên loopback. Bài thu hồi lời mời dùng CLI hiện có. Bài phục hồi PostgreSQL riêng xác nhận QR giữ 10/10, xác nhận buổi hai lần còn 9/10 và chỉ có một khoản công 150.000 ₫. Lượt gần nhất mất **7,098 giây** từ khi bắt đầu khôi phục tới khi nghiệp vụ đạt.
+
+[Bằng chứng, số test, ảnh Grafana và thẻ portfolio nháp](security/gd10-evidence.md) · [Hồ sơ quyền và trách nhiệm](security/nist-profile.md) · [Runbook ứng phó](security/incident-runbook.md) · [Runbook phục hồi](security/backup-restore.md)

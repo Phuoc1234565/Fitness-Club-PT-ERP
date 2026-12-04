@@ -1,4 +1,5 @@
 import { hash } from 'bcryptjs';
+import { randomUUID } from 'node:crypto';
 import type { Role } from '@prisma/client';
 import { connectionString, validateEnvironment } from './config';
 import { Database, lock, type Tx } from './db';
@@ -95,9 +96,12 @@ async function main(){
       }
       if(!branch || !profile)throw new ProvisionInputError('Chưa có bộ tài khoản GĐ7.');
       const user=await tx.user.findFirstOrThrow({where:{email:email(profile.alias),roles:{some:{branchId,role:profile.role}}}});
-      await tx.user.update({where:{id:user.id},data:{enabled:false}});
-      await tx.refreshSession.updateMany({where:{userId:user.id,revoked:false},data:{revoked:true}});
-      return 'Đã thu hồi quyền đăng nhập và phiên của tài khoản được chọn.';
+      const disabled=await tx.user.updateMany({where:{id:user.id,enabled:true},data:{enabled:false}});
+      const revoked=await tx.refreshSession.updateMany({where:{userId:user.id,revoked:false},data:{revoked:true}});
+      if(!disabled.count && !revoked.count)return 'Tài khoản đã được thu hồi từ trước.';
+      const requestId=randomUUID();
+      await tx.auditLog.create({data:{branchId,resourceId:user.id,action:'INVITE_REVOKED',reason:'operator_cli',outcome:'success',requestId}});
+      return 'Đã thu hồi lời mời. Mã thao tác '+requestId;
     },{timeout:30000});
     console.log(result);
   }finally{await db.$disconnect()}

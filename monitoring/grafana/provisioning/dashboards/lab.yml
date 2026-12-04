@@ -1,0 +1,6 @@
+apiVersion: 1
+providers:
+  - name: Nhịp Club
+    type: file
+    options:
+      path: ${NHIP_DASHBOARD_DIR}

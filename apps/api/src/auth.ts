@@ -31,7 +31,11 @@ export async function actorForAccess(db:Database,bearer:unknown){
   if(typeof bearer!=='string'|| !/^[A-Za-z0-9_-]{43}$/.test(bearer))return null;
   const row=await db.refreshSession.findUnique({where:{accessDigest:digest(bearer)},include:{user:{select:selectActor}}});
   if(!row||row.revoked||row.usedAt||!row.user.enabled||row.createdAt.getTime()+15*60000<=Date.now()||row.expiresAt.getTime()<=Date.now())return null;
-  return row.user;
+  const {user}=row;
+  if(user.profile && !user.roles.some(r=>r.role==='MEMBER' && r.branchId===user.profile?.branchId)){
+    return {...user,profile:null};
+  }
+  return user;
 }
 @Injectable()
 export class SessionGuard implements CanActivate {
@@ -53,21 +57,26 @@ export class AuthService {
     await tx.refreshSession.create({data:{userId,family,digest:digest(refresh),accessDigest:digest(accessToken),expiresAt:new Date(Date.now()+7*86400000)}});
     return {refresh,accessToken};
   }
-  async login(body:unknown) {
+  async login(body:unknown,requestId:string) {
     const input = z.object({email:z.email().max(254).transform(v=>v.toLowerCase()),password:z.string().min(1).max(128)}).parse(body);
     const user = await this.db.user.findUnique({where:{email:input.email}});
     const ok = await compare(input.password,user?.passwordHash || dummyHash);
-    if (!user?.enabled || !ok) fail(401,'BAD_CREDENTIALS','Email hoặc mật khẩu chưa đúng.');
+    if (!user?.enabled || !ok) {
+      await this.db.auditLog.create({data:{action:'LOGIN_FAILED',outcome:'denied',requestId}});
+      fail(401,'BAD_CREDENTIALS','Email hoặc mật khẩu chưa đúng.');
+    }
     return this.db.$transaction(tx=>this.issue(tx,user.id,fresh()));
   }
-  async rotate(raw:string,logout:boolean) {
+  async rotate(raw:string,logout:boolean,requestId:string) {
     const initial = await this.db.refreshSession.findUnique({where:{digest:digest(raw)},select:{family:true}});
     if (!initial) return null;
     return this.db.$transaction(async tx=>{
       await lock(tx,'refresh:'+initial.family);
       const row = await tx.refreshSession.findUniqueOrThrow({where:{digest:digest(raw)},include:{user:{select:{enabled:true}}}});
       if (logout || row.usedAt || row.revoked || !row.user.enabled || row.expiresAt.getTime() <= Date.now()) {
-        await tx.refreshSession.updateMany({where:{family:row.family},data:{revoked:true}});
+        const changed=await tx.refreshSession.updateMany({where:{family:row.family,revoked:false},data:{revoked:true}});
+        if(changed.count) await tx.auditLog.create({data:{action:'SESSION_REVOKED',resourceId:row.userId,
+          reason:logout?'logout':'invalid_session',outcome:'success',requestId}});
         return null;
       }
       await tx.refreshSession.update({where:{id:row.id},data:{usedAt:new Date()}});
@@ -87,15 +96,15 @@ export class AuthController {
   }
   @Post('auth/login') async login(@Body() body:unknown,@Req() req:ApiRequest,@Res({passthrough:true}) res:Response) {
     this.limits.take('login:'+req.ip,30);
-    return this.send(res, await this.auth.login(body));
+    return this.send(res, await this.auth.login(body,req.requestId));
   }
   @Post('auth/refresh') async refresh(@Req() req:ApiRequest,@Res({passthrough:true}) res:Response) {
-    const tokens = await this.auth.rotate(this.cookie(req),false);
+    const tokens = await this.auth.rotate(this.cookie(req),false,req.requestId);
     if (!tokens) {res.clearCookie(cookieName,cookieOptions()); return unauthorized();}
     return this.send(res,tokens);
   }
   @Post('auth/logout') async logout(@Req() req:ApiRequest,@Res({passthrough:true}) res:Response) {
-    await this.auth.rotate(this.cookie(req),true);
+    await this.auth.rotate(this.cookie(req),true,req.requestId);
     res.clearCookie(cookieName,cookieOptions());
     return {ok:true};
   }
