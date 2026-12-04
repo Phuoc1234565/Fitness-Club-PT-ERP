@@ -56,15 +56,29 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
-      - name: Use PostgreSQL 16 client for recovery rehearsal
+      - name: Use backup tools from the PostgreSQL test image
+        env:
+          CI_POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: |
-          if [ ! -x /usr/lib/postgresql/16/bin/pg_dump ] || [ ! -x /usr/lib/postgresql/16/bin/pg_restore ]; then
-            sudo apt-get update
-            sudo apt-get install -y postgresql-client-16
-          fi
-          /usr/lib/postgresql/16/bin/pg_dump --version
-          /usr/lib/postgresql/16/bin/pg_restore --version
-          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"
-      - run: npm run test:recovery
+          image="$(docker inspect --format '{{.Image}}' "$CI_POSTGRES_CONTAINER")"
+          tools="$(mktemp -d "$RUNNER_TEMP/pg16-tools.XXXXXX")"
+          scratch="$(mktemp -d "$RUNNER_TEMP/pg16-archive.XXXXXX")"
+          for tool in pg_dump pg_restore; do
+            cat > "$tools/$tool" <<'SCRIPT'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          tool="${0##*/}"
+          case "$tool" in pg_dump|pg_restore) ;; *) exit 2 ;; esac
+          exec docker run --rm --network host --user "$(id -u):$(id -g)" \
+            --env PGPASSWORD --mount "type=bind,source=$RECOVERY_SCRATCH,target=$RECOVERY_SCRATCH" \
+            --entrypoint "$tool" "$RECOVERY_IMAGE" "$@"
+          SCRIPT
+            chmod +x "$tools/$tool"
+          done
+          export RECOVERY_IMAGE="$image" RECOVERY_SCRATCH="$scratch" TMPDIR="$scratch"
+          export PATH="$tools:$PATH"
+          pg_dump --version | grep -E 'PostgreSQL\) 16\.'
+          pg_restore --version | grep -E 'PostgreSQL\) 16\.'
+          npm run test:recovery
       - run: npx --no-install playwright install --with-deps chromium
       - run: npm run test:e2e
