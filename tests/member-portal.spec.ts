@@ -16,7 +16,7 @@ test('Cổng hội viên riêng có QR, thẻ gói tập và điều hướng mo
       await expect(member.locator('.shell aside')).toHaveCount(0);
       expect(await member.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       if(width===390) await expect(member.getByRole('navigation',{name:'Điều hướng hội viên'})).toHaveCSS('position','fixed');
-      await member.getByRole('link',{name:'Mở QR vào cửa'}).click();
+      await member.getByRole('link',{name:'Mã QR',exact:true}).click();
       await expect(member.getByRole('img',{name:'Mã QR vào cửa'})).toBeVisible();
       await member.getByRole('link',{name:'Gói của tôi',exact:true}).click();
       await expect(member.getByRole('heading',{level:1,name:'Gói của tôi'})).toBeVisible();

@@ -6,6 +6,10 @@ async function openWeek(page:Page,alias:string,next:boolean) {
   await page.getByLabel('Email').fill(alias+'@club.example');
   await page.getByLabel('Mật khẩu').fill(process.env.DEMO_PASSWORD!);
   await page.getByRole('button',{name:'Đăng nhập'}).click();
+  if(alias==='member'){
+    await expect(page.getByText('Còn 10/10 buổi PT · Đang giữ 0')).toBeVisible();
+    await expect(page.locator('section').filter({has:page.getByRole('heading',{name:'Lịch sắp tới'})})).toContainText('Yoga nền tảng');
+  }
   await page.getByRole('link',{name:'Lịch tuần'}).click();
   if(next)await page.getByRole('button',{name:'Tuần sau'}).click();
   await page.getByRole('button',{name:/^Yoga nền tảng/}).click();
@@ -21,14 +25,7 @@ test('Hai hội viên xử lý hàng chờ từ lịch tuần trên điện tho�
   const branchId=(await call('branches',sales)).data[0].id;
   const info=(await call('workspace?branchId='+branchId,sales)).data;
   const session=info.classes.find((c:{name:string})=>c.name==='Yoga nền tảng');
-  const plan=info.plans.find((p:{name:string})=>p.name==='Sinh viên');
-  for(const member of info.members){
-    const contract=await call('contracts',sales,{branchId,memberId:member.id,planId:plan.id});
-    expect(contract.status).toBe(201);
-    expect((await call('contracts/'+contract.data.id+'/payments',sales,{})).status).toBe(201);
-  }
-  const token=await signIn('member');
-  expect((await call('classes/'+session.id+'/bookings',token,{})).status).toBe(201);
+  expect(session._count.bookings).toBe(session.capacity);
   const monday=(d:Date)=>{const local=new Date(+d+7*3600000);local.setUTCDate(local.getUTCDate()-(local.getUTCDay()+6)%7);return local.toISOString().slice(0,10)};
   const next=monday(new Date())!==monday(new Date(session.startsAt));
   const first=await browser.newPage({baseURL:process.env.WEB_ORIGIN,viewport:{width:1200,height:850}});

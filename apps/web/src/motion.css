@@ -1,0 +1,65 @@
+:root {
+  --club-ease: cubic-bezier(.2, .75, .2, 1);
+}
+
+@keyframes club-rise {
+  from { opacity: .55; translate: 0 10px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes club-expand {
+  from { opacity: .25; scale: .82; }
+  to { opacity: 1; scale: 1; }
+}
+
+@keyframes club-trace {
+  from { stroke-dasharray: 70; stroke-dashoffset: 70; }
+  to { stroke-dasharray: 70; stroke-dashoffset: 0; }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .brand .mark svg path { animation: club-trace 640ms var(--club-ease); }
+
+  .work main > h1, .mp-main > h1, main.panel > h1,
+  .panel > h2, .login-caption, .login-side form, .mp-welcome,
+  .metrics > div, .mp-card, .nc-services article {
+    animation: club-rise 360ms var(--club-ease) backwards;
+  }
+
+  :is(.metrics, .mp-grid, .nc-services) > :nth-child(2) { animation-delay: 55ms; }
+  :is(.metrics, .mp-grid, .nc-services) > :nth-child(3) { animation-delay: 110ms; }
+  .login .track i, .mp-ring i { animation: club-expand 700ms var(--club-ease) backwards; }
+  :is(.login .track, .mp-ring) i:nth-child(2n) { animation-delay: 80ms; }
+  :is(.login .track, .mp-ring) i:nth-child(3n) { animation-delay: 160ms; }
+
+  @supports (animation-timeline: view()) {
+    .nc-section-head, .nc-coaching > div:first-child, .nc-plan, .nc-visit {
+      animation: club-rise 1s linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+
+  :is(.btn, .sc-action, .sc-next, .nc-login, .mp-shortcuts a) {
+    transition: scale 150ms var(--club-ease), background-color 150ms ease, box-shadow 180ms ease;
+  }
+  :is(.btn:enabled, a.btn, .sc-action, .sc-next, .nc-login, .mp-shortcuts a):active { scale: .97; }
+
+  :is(.shell nav, .mp-nav, .mp-more, .sc-layout nav) a {
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+  :is(.sc-controls, .sc-action, .nc-button, .nc-plan, .mp-link) .lucide-arrow-right,
+  .sc-controls .lucide-arrow-left {
+    transition: translate 180ms var(--club-ease);
+  }
+  :is(.sc-action, .sc-controls a, .nc-button, .nc-plan a, .mp-link):focus-visible .lucide-arrow-right { translate: 3px 0; }
+  .sc-controls a:focus-visible .lucide-arrow-left { translate: -3px 0; }
+
+  @media (hover: hover) and (pointer: fine) {
+    :is(.btn:enabled, a.btn, .sc-action, .sc-next, .nc-login, .mp-shortcuts a):hover {
+      box-shadow: 0 4px 12px #173d301c;
+    }
+    :is(.sc-action, .sc-controls a, .nc-button, .nc-plan a, .mp-link):hover .lucide-arrow-right { translate: 3px 0; }
+    .sc-controls a:hover .lucide-arrow-left { translate: -3px 0; }
+  }
+}

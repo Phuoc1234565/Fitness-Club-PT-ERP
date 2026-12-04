@@ -16,3 +16,24 @@
 @media(max-width:800px){.nc-wrap{width:calc(100% - 34px)}.nc-hero-inner{min-height:0;gap:20px;padding-block:34px}.nc-top nav{gap:9px}.nc-top nav a{font-size:12px}.nc-services article{padding:13px;gap:8px}.nc-services article>svg{width:18px}}
 @media(max-width:620px){.nc-top nav{display:none}.nc-top-inner{min-height:60px}.nc-top .brand{font-size:21px;gap:7px}.nc-top .mark{width:34px;height:34px}.nc-login span{display:none}.nc-hero-inner{grid-template-columns:1fr;padding-block:29px 25px;gap:24px}.nc-hero h1{font-size:clamp(51px,12.5vw,66px)}.nc-hero-art{border-radius:15px}.nc-services{grid-template-columns:1fr}.nc-services article{padding:13px 15px}.nc-services article+article{border-left:0;border-top:1px solid var(--nc-line)}.nc-section{padding-block:38px 8px}.nc-section-head,.nc-footer>.nc-wrap{align-items:flex-start;flex-direction:column;gap:12px}.nc-visit{grid-template-columns:1fr;margin-bottom:27px}.nc-visit-details{padding:12px 0 0;border-left:0;border-top:1px solid #bacfbb}}
 @media(prefers-reduced-motion:reduce){.nc-hero-copy,.nc-hero-art{animation:none}.nc-button{transition:none}.nc-button:hover{transform:none}}
+.nc-hero-links{display:flex;gap:20px;align-items:baseline;flex-wrap:wrap}
+.nc-hero-links>a:nth-child(2){display:inline-flex;align-items:center;gap:6px;color:white;font-weight:650;text-decoration:underline;text-underline-offset:4px}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .nc-hero h1 em {
+    background: linear-gradient(currentColor, currentColor) left bottom / 100% 2px no-repeat;
+    animation: nc-underline 680ms var(--club-ease) 220ms backwards;
+  }
+
+  .nc-hero-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 33%, #e9ffd12b 49%, transparent 65%);
+    animation: nc-light-pass 1.4s ease-out 160ms both;
+  }
+
+  @keyframes nc-underline { from { background-size: 0% 2px; } }
+  @keyframes nc-light-pass { from { translate: -100% 0; } to { translate: 100% 0; } }
+}

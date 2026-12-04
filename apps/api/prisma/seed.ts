@@ -3,14 +3,19 @@ import type { Role } from '@prisma/client';
 import { demo } from '../src/config';
 import { Database, lock } from '../src/db';
 import { localTime } from '../src/domain';
+import { seedPortfolio } from './portfolio';
 
 const seedRequirement='Seed yêu cầu dev/test, DEMO_MODE=true và DEMO_PASSWORD ít nhất 10 ký tự.';
+const portfolioRequirement='Dùng database demo riêng có tên fitness_gd6_… hoặc database tạm của test runner.';
 
 async function seed() {
   const catalogOnly=process.argv.includes('--catalog-only');
   const addGymCoach=process.argv.includes('--demo-gym-coach');
   const password = process.env.DEMO_PASSWORD;
   if (!demo() || !password || password.length<10) throw new Error(seedRequirement);
+  const portfolio=process.argv.includes('--portfolio');
+  if (portfolio && !/^\/fitness_(?:gd6|test)_[a-z0-9_]+$/.test(new URL(process.env.DATABASE_URL || '').pathname))
+    throw new Error(portfolioRequirement);
   const db=new Database();
   const passwordHash=await hash(password,10);
   try {
@@ -25,11 +30,11 @@ async function seed() {
       ];
       for (const [alias,name,role] of (catalogOnly?(addGymCoach?accounts.filter(a=>a[0]==='gymcoach'):[]):accounts)) {
         const email=alias+'@club.example';
-        const user=await tx.user.upsert({where:{email},create:{email,name,passwordHash},update:catalogOnly?{}:{passwordHash}});
+        const user=await tx.user.upsert({where:{email},create:{email,name,passwordHash},update:{}});
         await tx.roleAssignment.upsert({where:{userId_branchId_role:{userId:user.id,branchId,role}},create:{userId:user.id,branchId,role},update:{}});
         if (role==='MEMBER') {
           const photoPath=alias==='member'?'/demo/mai.jpg':'/demo/huy.jpg';
-          await tx.memberProfile.upsert({where:{userId:user.id},create:{userId:user.id,branchId,photoPath},update:{photoPath}});
+          await tx.memberProfile.upsert({where:{userId:user.id},create:{userId:user.id,branchId,photoPath},update:{}});
         }
       }
       const {id:trainerId}=await tx.user.findUniqueOrThrow({where:{email:'trainer@club.example'}});
@@ -58,10 +63,11 @@ async function seed() {
             await tx.ptBooking.count({where:{trainerId,...overlap,status:{not:'CANCELLED'}}})) continue;
         await tx.classSession.create({data:{branchId,trainerId,roomId:room.id,name,capacity:1,startsAt,endsAt}});
       }
+      if (portfolio) await seedPortfolio(tx,branchId,trainerId);
     },{timeout:30000});
   } finally { await db.$disconnect(); }
 }
 seed().then(()=>console.log(process.argv.includes('--demo-gym-coach')?'Đã bổ sung PT Gym demo, không đổi mật khẩu tài khoản cũ.':process.argv.includes('--catalog-only')?'Đã bổ sung danh mục và lớp mẫu, không đổi tài khoản.':'Đã chuẩn bị hai cơ sở và tài khoản demo.')).catch(e=>{
-  console.error(e instanceof Error && e.message===seedRequirement ? seedRequirement : 'Không thể seed. Kiểm tra kết nối, migration và dữ liệu demo.');
+  console.error(e instanceof Error && [seedRequirement,portfolioRequirement].includes(e.message) ? e.message : 'Không thể seed. Kiểm tra kết nối, migration và dữ liệu demo.');
   process.exitCode=1;
 });

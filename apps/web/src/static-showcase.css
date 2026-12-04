@@ -1,0 +1,24 @@
+:root {font-family: Inter, "Segoe UI", Arial, sans-serif; background: #f5f6ed; color: #18352b; font-synthesis: none}
+* {box-sizing: border-box}
+body {margin: 0}
+.sc-kicker {margin: 0 0 14px; color: #436545; font-size: .875rem; font-weight: 720; letter-spacing: .035em}
+.sc-intro {display: grid; grid-template-columns: 1.3fr 1fr; align-items: center; gap: clamp(32px, 6vw, 88px); padding-block: clamp(16px, 6vh, 68px)}
+.sc-intro h1 {max-width: 12ch}
+.sc-intro > div > p {max-width: 48ch; font-size: 1.12rem; line-height: 1.65; margin: 0 0 24px}
+.sc-action {display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: 10px 20px; border-radius: 10px; background: #d7f58a; font-weight: 700}
+.sc-pass {background: #173d30; color: #f5f7ec; border-radius: 18px; padding: clamp(20px, 3vw, 36px)}
+.sc-pass > div {display: flex; align-items: center; gap: 12px; color: #d7f58a; font-weight: 650}
+.sc-pass h2 {font-size: clamp(32px, 4vw, 52px); letter-spacing: -.045em; margin: 26px 0 0}
+.sc-pass p {margin: 4px 0 22px; font-variant-numeric: tabular-nums}
+.sc-pass dl {margin: 0; border-top: 1px dashed #8ea792; padding-top: 12px}
+.sc-pass dl div {display: flex; justify-content: space-between; gap: 8px; margin-top: 10px}
+.sc-pass dd {margin: 0; font-weight: 650}
+.sc-extra {text-align: right}.sc-extra a {display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline}
+.sc-yoga {max-width: 680px; margin-inline: auto}
+.sc-yoga .sc-note {padding-top: 20px}
+.sc-main {scroll-margin-top: 106px}
+@media (max-width: 650px) {
+  .sc-intro {grid-template-columns: 1fr; gap: 28px}
+  .sc-intro > div > p {font-size: 1rem}
+  .sc-controls {justify-content: space-between; gap: 4px}
+}

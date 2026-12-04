@@ -15,7 +15,7 @@ test('Khách xem bảng giá trên mobile và vào cổng hội viên riêng',as
   await page.getByLabel('Mật khẩu').fill(process.env.DEMO_PASSWORD!);
   await page.getByRole('button',{name:'Đăng nhập'}).click();
   await expect(page).toHaveURL(/\/tong-quan$/);
-  await expect(page.getByRole('link',{name:'Mở QR vào cửa'})).toBeVisible();
-  await page.getByRole('link',{name:'Mở QR vào cửa'}).click();
+  await expect(page.getByRole('link',{name:'Mã QR',exact:true})).toBeVisible();
+  await page.getByRole('link',{name:'Mã QR',exact:true}).click();
   await expect(page.getByRole('img',{name:'Mã QR vào cửa'})).toBeVisible();
 });

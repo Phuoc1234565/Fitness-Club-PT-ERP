@@ -45,9 +45,8 @@ test('Hàng chờ FIFO, nhận suất, đổi và hủy lịch', async t=>{
     assert.equal((await change(huy,'join')).status,201);
     assert.equal((await change(extra,'join')).status,201);
     assert.equal((await change(mai,'cancel')).status,201);
-    const before=await db.query('SELECT "offerUntil" FROM "ClassBooking" WHERE "classId"=$1 AND status=\'OFFERED\'',[classId]);
-    const remaining=+before.rows[0].offerUntil-Date.now();
-    assert.ok(remaining>580000 && remaining<=600000);
+    const before=await db.query('SELECT "offerUntil","updatedAt" FROM "ClassBooking" WHERE "classId"=$1 AND status=\'OFFERED\'',[classId]);
+    assert.equal(+before.rows[0].offerUntil - +before.rows[0].updatedAt,600000);
     await db.query('UPDATE "ClassBooking" SET "offerUntil"=now()-interval \'1 second\' WHERE "classId"=$1 AND status=\'OFFERED\'',[classId]);
     assert.equal((await change(huy,'claim')).status,409);
     assert.equal((await change(mai,'book')).status,409);

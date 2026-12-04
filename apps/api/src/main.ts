@@ -1,11 +1,11 @@
 import 'reflect-metadata';
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import type { NextFunction, Response } from 'express';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import type { NextFunction, Response } from 'express';
 import { randomUUID } from 'node:crypto';
 import { AuthController, AuthService, Limits, SessionGuard } from './auth';
 import { Database } from './db';
@@ -37,14 +37,14 @@ async function main() {
   validateEnvironment();
   const app = await NestFactory.create<NestExpressApplication>(ClubModule);
   const serveWeb=process.env.SERVE_WEB==='true';
-  if(serveWeb) {
+  if (serveWeb) {
     const dir=resolve(__dirname,'../../../web/dist');
     const index=resolve(dir,'index.html');
     if(!existsSync(index))throw new Error('Thiếu bản build frontend.');
     app.useStaticAssets(dir,{index:false,redirect:false,dotfiles:'deny'});
     app.use((req:ApiRequest,res:Response,next:NextFunction)=>{
-      if(req.method!=='GET' && req.method!=='HEAD')return next();
-      if(/^\/api(?:\/|$)/i.test(req.path) || req.path.includes('.') || !req.headers.accept?.includes('text/html'))return next();
+      if(!['GET','HEAD'].includes(req.method) || /^\/api(?:\/|$)/i.test(req.path) ||
+        req.path.includes('.') || !req.accepts('html'))return next();
       res.setHeader('Cache-Control','no-cache');
       res.sendFile(index);
     });
@@ -67,6 +67,6 @@ async function main() {
     SwaggerModule.setup('api/docs', app, SwaggerModule.createDocument(app, config));
   }
   app.get(Reminders).attach(app.getHttpServer());
-  await app.listen(Number(process.env.PORT || 3100), process.env.RENDER==='true' && serveWeb?'0.0.0.0':'127.0.0.1');
+  await app.listen(Number(process.env.PORT || 3100), serveWeb && process.env.RENDER==='true'?'0.0.0.0':'127.0.0.1');
 }
 main().catch(() => { console.error('Không khởi động được API. Kiểm tra cấu hình hoặc cổng.'); process.exitCode = 1; });

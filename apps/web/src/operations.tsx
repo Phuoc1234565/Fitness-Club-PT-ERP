@@ -46,6 +46,7 @@ export function Contracts({data,actor,branchId,refresh,team}:Props & {team:boole
   {kind==='PT' && <label>Số buổi<input name="sessions" type="number" min={1} max={500} defaultValue={10} required/></label>}{kind!=="DAY" && <label>Thời hạn (tháng)<input type="number" name="months" min={1} max={36} defaultValue={3} required/></label>}<label>Giá (VND)<input name="price" type="number" min={1} max={2000000000} required/></label></div>
   {kind==="DAY" && <p className="muted">Vé có hiệu lực 24 giờ sau khi thu tiền, chỉ dùng để tự tập tại chi nhánh bán vé.</p>}<div className="checks">{kind!=="DAY" && <><label><input name="door" type="checkbox" defaultChecked/> Vào cửa</label><label><input name="group" type="checkbox" defaultChecked/> Lớp nhóm</label><label><input name="chain" type="checkbox"/> Toàn chuỗi</label><label><input name="freeze" type="checkbox" defaultChecked/> Bảo lưu</label><label><input name="transfer" type="checkbox" defaultChecked/> Chuyển nhượng</label></>}<label><input name="publicListing" type="checkbox"/> Hiện trên bảng giá công khai</label></div><Button disabled={pending}>Lưu gói tập</Button></form></details></div>}
   <Panel title="Danh sách hợp đồng">{data.contracts.map(c=><article className="row" key={c.id}><div><b>{c.planName}</b><p>{c.member.user.name} · {currency(c.price)}</p>
+  {c.status==='ACTIVE' && !c.payment && <p>Chưa ghi nhận khoản thu trên hợp đồng này.</p>}
   {c.kind==='PT' && <p>Còn {c.remaining}/{c.total} buổi · Đang giữ {c.held} · Có thể đặt {c.available}</p>}{c.endsAt && <p>Hết hạn {date(c.endsAt)}</p>}</div><div className="actions"><State value={c.status}/>
   {team && c.status==='PENDING_PAYMENT' && actor.demo && <><Button disabled={pending} onClick={()=>void act('contracts/'+c.id+'/payments',{},'Đã thu tiền mô phỏng và kích hoạt hợp đồng.')}>Thu tiền mô phỏng</Button>
     <CreateRequest contractId={c.id}/></>}<ContractDocuments {...{c,actor,branchId,refresh}}/></div></article>)}{!data.contracts.length && <Empty>Chưa có hợp đồng.</Empty>}</Panel></>;
@@ -65,7 +66,8 @@ export function Training({data,actor,branchId,refresh,coach}:Props & {coach:bool
   <label>Giờ tập (giờ Việt Nam)<input type="datetime-local" name="time" required/></label></div>
   <details><summary>Giờ làm việc của {trainer.name}</summary>{[...trainer.availability].sort((a,b)=>a.weekday-b.weekday || a.fromMinute-b.fromMinute).map(a=><p key={a.weekday+'-'+a.fromMinute}>{days[a.weekday]} · {hour(a.fromMinute)}–{hour(a.toMinute)}</p>)}</details>
   <Button disabled={pending}>Đặt buổi 60 phút</Button></form>:<Empty>{options.length?'Chi nhánh chưa có huấn luyện viên.':'Cần gói PT đang hoạt động và còn buổi khả dụng.'}</Empty>}</Panel>}
-  <Panel title="Danh sách buổi PT">{data.bookings.map(b=><article className="row" key={b.id}><div><b>{date(b.startsAt)}</b><p>{b.member.user.name} · PT {b.trainer.name}</p></div><div className="actions"><State value={b.status}/>
+  <Panel title="Danh sách buổi PT">{data.bookings.map(b=><article className="row" key={b.id}><div><b>{date(b.startsAt)}</b><p>{b.member.user.name} · PT {b.trainer.name}</p>
+  {coach && b.status==='AWAITING_MEMBER_CONFIRMATION' && <p>Đã đánh dấu dạy. Tiền công sẽ ghi khi hội viên xác nhận.</p>}</div><div className="actions"><State value={b.status}/>
   {coach && b.status==='BOOKED' && (new Date(b.endsAt)<=new Date() || actor.demo) && <Button disabled={pending} onClick={()=>{
     const early=Date.parse(b.endsAt)>Date.now();
     void act('pt/bookings/'+b.id+'/'+(early?'demo-complete':'trainer-complete'),{},'Đã gửi hội viên xác nhận.');

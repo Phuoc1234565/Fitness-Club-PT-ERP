@@ -2,6 +2,37 @@
 
 Ứng dụng tiếng Việt cho lễ tân, quản lý, PT và hội viên. Dữ liệu được lưu trong PostgreSQL. Thời gian hiển thị theo Việt Nam và tiền dùng số nguyên VND.
 
+## GĐ9 · Ứng viên demo và kiểm tra tải lại phiên
+
+Ứng viên `f6ee43e` chuyển refresh sang SharedWorker cùng origin để request tiếp tục qua lần tải lại. Kiểm thử Edge full-stack qua 17/17 ở lượt cuối. Ma trận lỗi kết nối, tải lại và hết hạn phiên qua 15/15 trên mỗi trình duyệt Edge và Chrome. Demo tĩnh qua 8/8 từ bản build sạch. Các lượt dừng sớm và phạm vi chưa thử được ghi trong biên bản tiến độ.
+
+Để xem ứng viên tĩnh trên Windows, chạy `npm.cmd run build:showcase` và `npm.cmd run preview:showcase`, rồi mở [bước hội viên xác nhận](http://127.0.0.1:4178/#/xac-nhan). Quy trình đóng gói theo SHA, thẻ portfolio và cách quay lui nằm trong [bàn giao GĐ9](docs/release-gd9.md). Kịch bản và phạm vi GĐ8 nằm trong [bàn giao GĐ8](docs/release-gd8.md).
+
+Để tái kiểm phiên trên PostgreSQL test riêng, chạy `npm.cmd run test:e2e -- showcase.spec.ts` cho ca gốc và `npm.cmd run test:e2e -- session-restore.spec.ts` cho ca tải lại liên tiếp, hết hạn và lỗi kết nối. Xem [kết quả theo môi trường](docs/progress.md#gđ9--nghiệm-thu-phiên-và-demo-tĩnh).
+
+## GĐ8 · Demo portfolio độc lập
+
+Khách có thể xem một lượt check-in, xác nhận buổi PT và đối chiếu một khoản tiền công bằng dữ liệu mẫu. Bản tĩnh chạy cả dưới thư mục con, không cần đăng nhập hay kết nối PostgreSQL.
+
+```powershell
+npm.cmd run build:showcase
+npm.cmd run preview:showcase
+```
+
+Mở [preview local](http://127.0.0.1:4178/). Thư mục phát hành là **`apps/web/showcase/dist/`**. Hướng dẫn cài từ checkout mới, kiểm thử, ảnh desktop/mobile và quy trình phát hành nằm trong [bàn giao GĐ8](docs/release-gd8.md).
+
+## GĐ7 · Hai lối trải nghiệm
+
+Từ trang chủ, chọn **Xem demo** để theo một buổi tập qua năm bước tại `/demo`. Có thể chia sẻ đường dẫn đến từng bước, ví dụ `/demo/tien-cong`. Trang này dùng dữ liệu minh họa công khai ngay trong trình duyệt.
+
+Người có lời mời đăng nhập tại `/dang-nhap` để dùng QR ngắn hạn, ghi nhận buổi đã dạy và đối chiếu tiền công trên PostgreSQL riêng. Hợp đồng trải nghiệm được dựng sẵn. Người vận hành cấp mật khẩu riêng cho từng tài khoản. [Kịch bản trải nghiệm](docs/demo-script.md) · [Chuẩn bị bản phát hành GĐ7](docs/release-gd7.md)
+
+## Trải nghiệm demo GĐ6
+
+Trong năm phút, bạn có thể dùng QR vào cửa bằng vé gym, xác nhận một buổi PT để thấy số dư từ 10 còn 9, nhận suất Yoga từ hàng chờ và đối soát khoản thu tháng trước. Bắt đầu với [runbook Windows cho database demo mới](docs/portfolio-windows.md), sau đó mở [kịch bản theo vai trò](docs/demo-script.md). Dữ liệu, số đo và giao dịch đều là giả lập.
+
+<img src="docs/images/gd6-trang-hoi-vien.png" width="300" alt="Cổng hội viên trên điện thoại với gói PT còn 10 buổi, lịch Yoga và nút mở QR">
+
 ## Chạy local trên Windows
 
 Dùng Node 24.x, npm 11.x và PostgreSQL riêng cho dự án (đã thử với PostgreSQL 16). Tạo database trống `fitness_dev` bằng tài khoản có quyền migration. Từ thư mục gốc chạy trong PowerShell:
@@ -58,7 +89,7 @@ Seed và các thao tác mô phỏng chỉ mở khi bật demo trong dev/test. Ch
 
 ## Tài khoản giả
 
-Tất cả dùng mật khẩu demo tự đặt trong `.env`. Seed lại cập nhật mật khẩu các tài khoản demo. Tài khoản nhân viên và hai hội viên trực thuộc Thủ Dầu Một. Quản trị viên có thể chuyển sang Quận 1 để kiểm tra phạm vi và trạng thái rỗng.
+Các tài khoản được tạo lần đầu với `DEMO_PASSWORD` do bạn đặt. Khi nạp lại, tài khoản giữ mật khẩu hiện có. Tài khoản nhân viên và hai hội viên trực thuộc Thủ Dầu Một. Quản trị viên có thể chuyển sang Quận 1 để kiểm tra phạm vi và trạng thái rỗng.
 
 | Vai trò | Email |
 | --- | --- |

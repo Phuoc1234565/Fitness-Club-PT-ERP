@@ -1,4 +1,39 @@
-# Demo MVP trong 5 phút
+# Demo Nhịp Club trong 5 phút
+
+## GĐ7 · Khách xem và người được mời
+
+**Khách portfolio.** Chọn **Xem demo** hoặc mở `/demo`, dùng **Bước tiếp theo** hoặc chọn một bước trong thanh điều hướng. Từ màn hình đầu có thể thấy gói 10 buổi. Quầy ghi nhận lượt vào, PT đánh dấu đã dạy, hội viên xác nhận còn 9 buổi và quản lý thấy một khoản công 150.000 ₫. Tải lại đường dẫn của bước đang xem để tiếp tục tại đó. Nhãn **Dữ liệu mẫu · Không ghi vào hệ thống** áp dụng cho toàn bộ hành trình công khai.
+
+**Người có lời mời.** Sau khi người vận hành cấp tài khoản trên bản thử, dùng các hồ sơ trình duyệt riêng tại `/dang-nhap`. Tên đăng nhập gồm bí danh trong bảng bên dưới và hậu tố `@invite.example`. Hợp đồng được chuẩn bị trước để thử quyền vào cửa và lịch, chưa phát sinh khoản thu.
+
+| Phiên | Thao tác | Đối chiếu |
+| --- | --- | --- |
+| `member` (Vy) | Mở **Gói của tôi**, sau đó **Mã QR**. | Có gói 10 buổi và một lịch PT đã qua giờ kết thúc. |
+| `desk` | Vào **Quầy check-in**, cho phép camera và quét QR của Vy. | Quầy hiện tên, gói vẫn còn 10/10 sau khi tải lại. |
+| `trainer` | Mở **Lịch PT**, chọn **Đánh dấu đã dạy** ở buổi đã kết thúc. | Buổi chuyển sang chờ hội viên xác nhận. |
+| `member` | Tải lại **Lịch PT**, nhấn **Xác nhận đã tập**. | Số dư còn 9/10 sau khi tải lại. |
+| `manager` | Mở **Tiền công PT** tại cơ sở trải nghiệm. | Có đúng một khoản 150.000 ₫. Đối soát tháng dùng kỳ đã kết thúc. |
+| `guest` (Minh) và `member` | Minh có thẻ gym tháng. Mở **Lịch tuần** ở tuần có Yoga trải nghiệm, tham gia hàng chờ. Vy hủy chỗ rồi Minh nhận suất trong 10 phút. | Lớp có một chỗ. Khi ca đã qua, người vận hành chuẩn bị một DB mới theo runbook. |
+
+Phát hành thật cần sự phê duyệt riêng. [Quy trình cấp, thu hồi và nghiệm thu HTTPS](release-gd7.md)
+
+## GĐ6 · Hội viên → Quầy → PT → Đối soát
+
+Chuẩn bị database mới theo [runbook Windows](portfolio-windows.md). Mở các phiên riêng tại `/dang-nhap`, chọn Thủ Dầu Một. Các tên ngắn bên dưới dùng hậu tố `@club.example` và mật khẩu lần đầu từ `DEMO_PASSWORD`.
+
+| Thời gian | Vai trò và thao tác | Kết quả cần đối chiếu |
+| --- | --- | --- |
+| 0:00–1:00 | Mở trang công khai xem vé gym và gói PT. Đăng nhập `member` trên điện thoại, mở **Mã QR**. `sales` vào **Quầy check-in**, quét hoặc dán token thử. | Mai được vào cửa. Khi tải lại, quầy còn lượt vào và **Gói của tôi** vẫn còn 10/10 buổi PT. |
+| 1:00–2:00 | Mai chọn **Đặt lịch**, chọn Quân Võ · PT Gym, nhập 10:00 ngày mai. `gymcoach` vào **Lịch PT**, chọn **Mô phỏng đã dạy**. | Một buổi đang giữ. PT thấy **Chờ hội viên xác nhận**. Quản lý cũng thấy buổi này ở **Tổng quan**. |
+| 2:00–3:00 | Mai tải lại **Lịch PT**, nhấn **Xác nhận đã tập**. PT mở **Tiền công PT**. | Mai còn 9/10. PT thấy một khoản 150.000 ₫. Tải lại để đối chiếu. |
+| 3:00–4:00 | `member2` (Huy) mở **Lịch tuần**, chọn tuần có **Yoga nền tảng** (hai ngày sau lần tạo DB), vào hàng chờ. Mai hủy chỗ. Huy tải lại, chọn đúng tuần và **Nhận suất**. | Lớp một chỗ chuyển từ đầy sang giữ chỗ cho Huy trong 10 phút, rồi sang đã đặt. |
+| 4:00–5:00 | `manager` xem **Tiền công PT**, rồi vào **Đối soát**, lập kỳ tháng trước theo mặc định. `admin` có thể chuyển sang Quận 1 để xem phạm vi khác. | Tiền công buổi vừa xác nhận thuộc tháng hiện tại. Kỳ tháng trước tại Thủ Dầu Một có một bút toán Sales 1.500 ₫ từ vé ngày 50.000 ₫. |
+
+**Thử riêng vé gym tại quầy.** Sales tạo hội viên giả mới ở **Hội viên**, tìm theo tên, vào **Hợp đồng**, chọn vé gym 1 ngày rồi **Thu tiền mô phỏng**. Đăng nhập bằng tài khoản vừa tạo, mở QR và quét tại Thủ Dầu Một. Tải lại quầy để kiểm tra lượt vào. Thời hạn vé là 24 giờ kể từ lúc ghi thu. Dùng lại cùng mã ngay sau đó để thấy phản hồi từ chối. Huy cũng có thể vào cửa bằng thẻ tháng mà không cần đặt PT.
+
+**Thử quyền hồ sơ tập.** Khánh (`trainer`) mở **Hồ sơ tập luyện** của Mai để đọc số đo hư cấu đã được phân công. Mai xem lại ở **Tiến độ**. Sales và quản lý chỉ truy cập các màn hình nghiệp vụ theo quyền.
+
+## Kịch bản MVP với seed cơ bản GĐ2
 
 Dùng ba phiên trình duyệt riêng cho lễ tân, hội viên Mai và PT Khánh. Mỗi phiên có cookie riêng. Chọn cơ sở Thủ Dầu Một.
 

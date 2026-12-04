@@ -1,5 +1,7 @@
 import {test,expect,type Page} from '@playwright/test';
 import {mkdir} from 'node:fs/promises';
+import {call,signIn as apiSignIn} from './helpers';
+import {scanDisplayedQr} from './qr-camera';
 async function signIn(page:Page,alias:string){
   await page.goto('/dang-nhap');
   await page.getByLabel('Email').fill(alias+'@club.example');
@@ -19,7 +21,7 @@ test('Bán gói, QR, PT và tiền công qua ba tài khoản',async({browser})=>
   const trainer=await browser.newPage({baseURL:process.env.WEB_ORIGIN});
   try{
     await Promise.all([signIn(sales,'sales'),signIn(member,'member'),signIn(trainer,'trainer')]);
-    await member.getByRole('link',{name:'Gói của tôi'}).click();
+    await member.getByRole('main').getByRole('link',{name:'Gói của tôi',exact:true}).click();
     await expect(member.getByText('Chưa có hợp đồng.')).toBeVisible();
     await sales.getByRole('link',{name:'Hợp đồng',exact:true}).click();
     await sales.getByRole('combobox',{name:'Hội viên',exact:true}).selectOption({label:'Mai Nguyễn'});
@@ -35,18 +37,7 @@ test('Bán gói, QR, PT và tiền công qua ba tài khoản',async({browser})=>
     await member.getByRole('link',{name:'QR của tôi'}).click();
     await expect(member.getByRole('img',{name:'Mã QR vào cửa'})).toBeVisible();
     const token=await member.getByLabel('Token thử tại quầy').inputValue();
-    const qr=await member.getByRole('img',{name:'Mã QR vào cửa'}).getAttribute('src');
-    await sales.evaluate(async src=>{
-      const img=new Image();img.src=src;await img.decode();
-      const canvas=document.createElement('canvas');canvas.width=canvas.height=320;
-      const ctx=canvas.getContext('2d')!;
-      ctx.drawImage(img,0,0,320,320);
-      const stream=canvas.captureStream(10);
-      const timer=setInterval(()=>ctx.drawImage(img,0,0,320,320),100);
-      Object.defineProperty(navigator.mediaDevices,'getUserMedia',{value:async()=>stream});
-      window.addEventListener('pagehide',()=>clearInterval(timer),{once:true});
-    },qr!);
-    await sales.getByRole('button',{name:'Mở camera'}).click();
+    await scanDisplayedQr(member,sales);
     await expect(sales.getByText('Đã vào cửa · Mai Nguyễn')).toBeVisible();
     await expect(sales.getByRole('img',{name:'Ảnh hội viên để đối chiếu'})).toBeVisible();
     await sales.getByLabel('Token thử tại quầy').fill(token);
@@ -67,6 +58,11 @@ test('Bán gói, QR, PT và tiền công qua ba tài khoản',async({browser})=>
     await member.reload();
     await member.getByRole('button',{name:'Xác nhận đã tập'}).click();
     await expect(member.getByText('Đã hoàn tất buổi tập và ghi nhận tiền công.')).toBeVisible();
+    const tokenMember=await apiSignIn('member');
+    const branchId=(await call('branches',tokenMember)).data[0].id;
+    const booking=(await call('workspace?branchId='+branchId,tokenMember)).data.bookings[0];
+    expect(booking.status).toBe('COMPLETED');
+    expect((await call('pt/bookings/'+booking.id+'/member-confirm',tokenMember,{})).status).toBe(201);
     await member.getByRole('link',{name:'Gói của tôi'}).click();
     await expect(member.getByText('Còn 9/10 buổi',{exact:false})).toBeVisible();
     await photo(member,'goi-hoi-vien');
@@ -75,5 +71,11 @@ test('Bán gói, QR, PT và tiền công qua ba tài khoản',async({browser})=>
     expect(await member.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await trainer.goto('/tien-cong');
     await expect(trainer.locator('article, .row').filter({hasText:'150.000'})).toHaveCount(1);
+    const manager=await browser.newPage({baseURL:process.env.WEB_ORIGIN});
+    try {
+      await signIn(manager,'manager');
+      await manager.getByRole('link',{name:'Tiền công PT'}).click();
+      await expect(manager.locator('.row').filter({hasText:'150.000'})).toHaveCount(1);
+    } finally {await manager.close()}
   }finally{await Promise.all([sales.close(),member.close(),trainer.close()])}
 });

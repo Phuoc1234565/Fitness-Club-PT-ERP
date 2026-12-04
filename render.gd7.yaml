@@ -1,0 +1,36 @@
+# Candidate Blueprint. Apply only after a separate release approval.
+services:
+  - type: web
+    name: nhip-club-gd7-showcase
+    runtime: node
+    branch: feat/gd7-online-showcase
+    plan: free
+    region: singapore
+    autoDeployTrigger: 'off'
+    healthCheckPath: /api/v1/public/catalog/ready
+    buildCommand: npm ci --include=dev && npm run db:generate && NODE_ENV=production npm run build
+    startCommand: npm run showcase -- check && npm run db:migrate && node apps/api/dist/src/main.js
+    envVars:
+      - key: NODE_VERSION
+        value: '24.21.0'
+      - key: NODE_ENV
+        value: staging
+      - key: DEMO_MODE
+        value: 'false'
+      - key: SERVE_WEB
+        value: 'true'
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nhip-club-gd7-invites
+          property: connectionString
+      - key: SHOWCASE_DB_NAME
+        fromDatabase:
+          name: nhip-club-gd7-invites
+          property: database
+databases:
+  - name: nhip-club-gd7-invites
+    databaseName: nhip_gd7_invites
+    postgresMajorVersion: '16'
+    plan: free
+    region: singapore
+    ipAllowList: []
