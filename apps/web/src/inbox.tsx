@@ -10,7 +10,7 @@ export default function Inbox(){
   const refresh=q.refetch;
   const [pending,setPending]=useState(''),[error,setError]=useState('');
   useEffect(()=>{
-    const socket=io({path:'/api/socket.io',transports:['websocket'],auth:cb=>cb({token:currentAccess()})});
+    const socket=io(import.meta.env.VITE_SOCKET_ORIGIN || window.location.origin, {path:'/api/socket.io',transports:['websocket'],auth:cb=>cb({token:currentAccess()})});
     socket.on('notifications-changed',()=>void refresh());
     const reconnect=()=>{void refresh().then(()=>{if(!socket.connected)socket.connect()})};
     socket.on('disconnect',reason=>{if(reason==='io server disconnect')reconnect()});

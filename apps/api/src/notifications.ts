@@ -5,7 +5,7 @@ import { Queue, Worker } from 'bullmq';
 import { z } from 'zod';
 import { actorForAccess, SessionGuard } from './auth';
 import { Database } from './db';
-import { origin } from './config';
+import { permitsWebOrigin } from './config';
 import { type ApiRequest, allows, missing, staff } from './http';
 
 @Injectable()
@@ -19,7 +19,7 @@ export class Reminders implements OnModuleDestroy {
   attach(server:Server){
     this.io=new SocketServer(server,{
       path:'/api/socket.io',transports:['websocket'],
-      allowRequest:(request,done)=>done(null,request.headers.origin===origin()),
+      allowRequest:(request,done)=>done(null,permitsWebOrigin(request.headers.origin)),
     });
     this.io.use(async(socket,next)=>{
       try{

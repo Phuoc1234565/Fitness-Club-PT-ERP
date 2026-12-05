@@ -10,7 +10,7 @@ import { randomUUID } from 'node:crypto';
 import { AuthController, AuthService, Limits, SessionGuard } from './auth';
 import { Database } from './db';
 import { ApiRequest, Errors } from './http';
-import { origin, validateEnvironment } from './config';
+import { permitsWebOrigin, validateEnvironment } from './config';
 import { PaymentRequests } from './payment-requests';
 import { ClubController } from './club.controller';
 import { ClubService } from './club';
@@ -50,12 +50,12 @@ async function main() {
     });
   }
   app.setGlobalPrefix('api/v1');
-  app.enableCors({ origin: origin(), credentials: true });
+  app.enableCors({ origin: (value, done) => done(null, permitsWebOrigin(value)), credentials: true });
   app.use((req: ApiRequest, res: Response, next: NextFunction) => {
     req.requestId = randomUUID();
     res.setHeader('X-Request-Id', req.requestId);
     res.setHeader('Cache-Control', 'no-store');
-    if (req.method === 'POST' && req.path.startsWith('/api/v1/auth/') && req.headers.origin !== origin()) {
+    if (req.method === 'POST' && req.path.startsWith('/api/v1/auth/') && !permitsWebOrigin(req.headers.origin)) {
       res.status(403).json({code:'ORIGIN_DENIED',message:'Nguồn yêu cầu chưa được cho phép.',requestId:req.requestId});
       return;
     }

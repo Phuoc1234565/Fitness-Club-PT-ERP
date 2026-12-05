@@ -1,0 +1,20 @@
+{
+  "routes": [
+    {
+      "src": "/api/v1/(.*)",
+      "dest": "https://nhip-club-gd5-wxxq.onrender.com/api/v1/$1",
+      "headers": {
+        "Cache-Control": "no-store",
+        "CDN-Cache-Control": "no-store",
+        "Vercel-CDN-Cache-Control": "no-store"
+      }
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(?!api(?:/|$)|assets(?:/|$))[^.]*",
+      "dest": "/index.html"
+    }
+  ]
+}

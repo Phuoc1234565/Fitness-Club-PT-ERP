@@ -7,10 +7,17 @@ export const demo = () => ['development', 'test'].includes(process.env.NODE_ENV 
 export const origin = () => process.env.WEB_ORIGIN ||
   (process.env.RENDER==='true' && process.env.SERVE_WEB==='true' && process.env.RENDER_EXTERNAL_URL) ||
   'http://127.0.0.1:5173';
+export function permitsWebOrigin(value: unknown): value is string {
+  return typeof value === 'string' && (value === origin() || (!!process.env.WEB_SECONDARY_ORIGIN && value === process.env.WEB_SECONDARY_ORIGIN));
+}
 export function validateEnvironment() {
   const mode=process.env.NODE_ENV || '';
   const protectedMode=mode==='staging' || mode==='production';
   const web=new URL(origin());
+  const secondary=process.env.WEB_SECONDARY_ORIGIN;
+  if (secondary && (!URL.canParse(secondary) || new URL(secondary).protocol!=='https:' || new URL(secondary).origin!==secondary)) {
+    throw new Error('WEB_SECONDARY_ORIGIN must be an exact HTTPS origin.');
+  }
   const database=new URL(connectionString());
   const port=Number(process.env.PORT || 3100);
   if (!['development','test','staging','production'].includes(mode) ||
